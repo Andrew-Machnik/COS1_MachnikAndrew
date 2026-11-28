@@ -5,6 +5,10 @@
 Tile::Tile()
 {
 	terrain = Terrain::Grassland;
+	building = Building::None;
+	ownerID = 0;
+	activity = TileActivity::None;
+	turnsRemaining = 0;
 }
 
 // Return terrain type
@@ -59,4 +63,48 @@ std::string Tile::GetColor() const
 	default:
 		return "\033[48;2;0;0;0m";
 	}
+}
+
+// Building access
+Building Tile::GetBuilding() const
+{
+	return building;
+}
+
+void Tile::SetBuilding(Building newBuilding)
+{
+	building = newBuilding;
+}
+
+// Ownership access
+int Tile::GetOwnerID() const
+{
+	return ownerID;
+}
+
+void Tile::SetOwnerID(int newOwnerID)
+{
+	ownerID = newOwnerID;
+}
+
+// Activity access
+TileActivity Tile::GetActivity() const
+{
+	return activity;
+}
+
+void Tile::SetActivity(TileActivity newActivity)
+{
+	activity = newActivity;
+}
+
+// Activity duration
+int Tile::GetTurnsRemaining() const
+{
+	return turnsRemaining;
+}
+
+void Tile::SetTurnsRemaining(int turns)
+{
+	turnsRemaining = turns;
 }

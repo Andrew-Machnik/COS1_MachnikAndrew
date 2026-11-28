@@ -84,6 +84,14 @@ Added turn event section
 	Population and resource updates
 Improved procedural terrain generation
 
+11/28
+Overview: Began developing the civilization system with layered world tiles
+Challenges: Figuring out how to expand the tile system without removing the original system
+Accomplishments:
+Added building types
+Added civilization ownership
+Added terrain activities and durations
+Next Steps: Implement settlement placement, civilization territories, autonomous expansion, terrain clearing, and construction
 
 ### Week 2
 

@@ -10,11 +10,37 @@ enum class Terrain
 	Mountain
 };
 
+// Building types
+enum class Building
+{
+	None,
+	Settlement,
+	House,
+	Farm,
+	LumberMill,
+	Quarry,
+	Warehouse
+};
+
+// Terrain actions
+enum class TileActivity
+{
+	None,
+	ClearingForest,
+	ExcavatingMountain
+};
+
 // Tile Class
 class Tile
 {
 private:
 	Terrain terrain;
+
+	Building building;
+	int ownerID;
+	
+	TileActivity activity;
+	int turnsRemaining;
 
 public:
 	Tile();
@@ -24,4 +50,20 @@ public:
 
 	std::string GetSymbol() const;
 	std::string GetColor() const;
+
+	// Building access
+	Building GetBuilding() const;
+	void SetBuilding(Building newBuilding);
+
+	// Ownership
+	int GetOwnerID() const;
+	void SetOwnerID(int newOwnerID);
+
+	// Activity access
+	TileActivity GetActivity() const;
+	void SetActivity(TileActivity newActivity);
+
+	// Activity duration
+	int GetTurnsRemaining() const;
+	void SetTurnsRemaining(int turns);
 };

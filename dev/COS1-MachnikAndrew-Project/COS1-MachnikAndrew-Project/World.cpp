@@ -41,10 +41,14 @@ void World::Generate()
 	std::uniform_int_distribution<int> radius(1, 3);
 	std::uniform_real_distribution<double> boundaryVariation(0.75, 1.25);
 
-	// Initialize Grassland
+	// Initialize world tiles
 	for (Tile& tile : tiles)
 	{
 		tile.SetTerrain(Terrain::Grassland);
+		tile.SetBuilding(Building::None);
+		tile.SetOwnerID(0);
+		tile.SetActivity(TileActivity::None);
+		tile.SetTurnsRemaining(0);
 	}
 
 	// Determin number of regions
