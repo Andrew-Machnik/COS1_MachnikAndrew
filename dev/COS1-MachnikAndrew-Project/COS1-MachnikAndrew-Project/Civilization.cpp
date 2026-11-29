@@ -30,7 +30,7 @@ void Civilization::Reset()
 }
 
 // Update civilization each turn
-void Civilization::Update(const World& world)
+void Civilization::Update(World& world)
 {
 	// Clear prior turn events
 	turnEvents.clear();
@@ -176,6 +176,18 @@ void Civilization::Update(const World& world)
 	if (stone == 0)
 	{
 		turnEvents.push_back("Stone reserves are depleted.");
+	}
+
+	// Auto territorial expansion
+	int territoryLimit = population / 10;
+	int ownedTerritory = world.CountTerritory(1);
+
+	if (population > 0 && ownedTerritory < territoryLimit)
+	{
+		if (world.ExpandTerritory(1))
+		{
+			turnEvents.push_back("Civilization claimed new territory!");
+		}
 	}
 }
 

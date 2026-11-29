@@ -26,7 +26,7 @@ public:
 	Civilization();
 
 	void Reset();
-	void Update(const World& world);
+	void Update(World& world);
 	void Display() const;
 
 	void DisplayEvents() const;

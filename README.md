@@ -85,13 +85,22 @@ Added turn event section
 Improved procedural terrain generation
 
 11/28
-Overview: Began developing the civilization system with layered world tiles
+Overview: Began developing the civilization system with layered world tiles, civilization starting locations, territorial ownership, and auto territorial expansion
 Challenges: Figuring out how to expand the tile system without removing the original system
+Calculating neighboring tile positions within a one-dimensional vector in a two-dimensional world
+	Ensuring that the expansion does not exceed the boundaries of the map OR connect opposite edges of the map
+	** Calculating neighboring tile positions with world coordinates and vector indexes **
+		Event message appearing without territory being claimed
 Accomplishments:
 Added building types
 Added civilization ownership
 Added terrain activities and durations
-Next Steps: Implement settlement placement, civilization territories, autonomous expansion, terrain clearing, and construction
+Implemented civilization starting points
+Added population-based territory expansion
+Implemented neighboring tile detection
+	Used gold for claimed territory
+Fixed territory expansion logic
+Next Steps: Implement forest clearing, mountain excavation, auto construction, housing, and functional resource production buildings
 
 ### Week 2
 

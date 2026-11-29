@@ -25,4 +25,11 @@ public:
 	int GetTotalTiles() const;
 
 	void Resize(int worldWidth, int worldHeight);
+
+	// Settlement Placement
+	bool PlaceSettlement(int ownerID);
+
+	// Territory management
+	int CountTerritory(int ownerID) const;
+	bool ExpandTerritory(int ownerID);
 };

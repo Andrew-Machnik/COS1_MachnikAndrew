@@ -99,6 +99,13 @@ void Game::StartNewGame()
 	world.Generate();
 	civilization.Reset();
 
+	// Establish starting settlement
+	if (!world.PlaceSettlement(1))
+	{
+		std::cout << "Unable to place settlement.\n";
+		return;
+	}
+
 	turn = 1;
 	state = GameState::Playing;
 
@@ -117,6 +124,10 @@ void Game::ShowGameMenu()
 
 	// Civilization stats
 	civilization.Display();
+
+	std::cout << "Territory: "
+		<< world.CountTerritory(1)
+		<< " tiles\n";
 
 	// Turn events
 	civilization.DisplayEvents();

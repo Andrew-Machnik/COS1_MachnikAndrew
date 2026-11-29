@@ -20,9 +20,25 @@ void World::Display() const
 		{
 			int index = y * width + x;
 
-			std::cout << tiles[index].GetColor()
-				<< "  "
-				<< "\033[0m";
+			// Display terrain & buildings
+			if (tiles[index].GetBuilding() == Building::Settlement)
+			{
+				std::cout << "\033[48;2;150;0;150m"
+					<< "S "
+					<< "\033[0m";
+			}
+			else if (tiles[index].GetOwnerID() != 0)
+			{
+				std::cout << "\033[48;2;210;180;70m"
+					<< "  "
+					<< "\033[0m";
+			}
+			else
+			{
+				std::cout << tiles[index].GetColor()
+					<< "  "
+					<< "\033[0m";
+			}
 		}
 
 		std::cout << '\n';
@@ -171,4 +187,114 @@ void World::Resize(int worldWidth, int worldHeight)
 
 	tiles.clear();
 	tiles.resize(width * height);
+}
+
+// Place civilization settlement
+bool World::PlaceSettlement(int ownerID)
+{
+	std::vector<int> validTiles;
+
+	// Find available grassland tiles
+	for (int i = 0; i < GetTotalTiles(); i++)
+	{
+		if (tiles[i].GetTerrain() == Terrain::Grassland &&
+			tiles[i].GetBuilding() == Building::None &&
+			tiles[i].GetOwnerID() == 0)
+		{
+			validTiles.push_back(i);
+		}
+	}
+
+	// Check available locaations
+	if (validTiles.empty())
+	{
+		return false;
+	}
+
+	// Select random settlement locations
+	std::random_device rd;
+	std::mt19937 generator(rd());
+
+	std::uniform_int_distribution<int> location(
+		0, static_cast<int>(validTiles.size()) - 1
+	);
+
+	int index = validTiles[location(generator)];
+
+	// Establish settlement
+	tiles[index].SetBuilding(Building::Settlement);
+	tiles[index].SetOwnerID(ownerID);
+
+	return true;
+}
+
+// Count ownered territory
+int World::CountTerritory(int ownerID) const
+{
+	int count = 0;
+
+	for (const Tile& tile : tiles)
+	{
+		if (tile.GetOwnerID() == ownerID)
+		{
+			count++;
+		}
+	}
+
+	return count;
+}
+
+// Expand civilization territory
+bool World::ExpandTerritory(int ownerID)
+{
+	std::vector<int> validTiles;
+
+	// Find available neighbor tiles
+	for (int y = 0; y < height; y++)
+	{
+		for (int x = 0; x < width; x++)
+		{
+			int index = y * width + x;
+
+			if (tiles[index].GetOwnerID() != 0 ||
+				tiles[index].GetTerrain() != Terrain::Grassland ||
+				tiles[index].GetBuilding() != Building::None)
+			{
+				continue;
+			}
+
+			// Check neighboring ownership
+			bool adjacent =
+				(x > 0 && tiles[index - 1].GetOwnerID() == ownerID) ||
+				(x < width - 1 && tiles[index + 1].GetOwnerID() == ownerID) ||
+				(y > 0 && tiles[index - width].GetOwnerID() == ownerID) ||
+				(y < height - 1 && tiles[index + width].GetOwnerID() == ownerID);
+
+			if (adjacent)
+			{
+				validTiles.push_back(index);
+			}
+		}
+	}
+
+	// Check for expansion opporturnities
+	if (validTiles.empty())
+	{
+		return false;
+	}
+
+	// Select random territory
+	std::random_device rd;
+	std::mt19937 generator(rd());
+
+	std::uniform_int_distribution<int> location(
+		0, static_cast<int>(validTiles.size()) - 1
+	);
+
+	int index = validTiles[location(generator)];
+
+	// Claim territory
+	tiles[index].SetOwnerID(ownerID);
+
+	return true;
 }
