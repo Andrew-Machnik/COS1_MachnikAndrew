@@ -27,7 +27,8 @@ enum class TileActivity
 {
 	None,
 	ClearingForest,
-	ExcavatingMountain
+	ExcavatingMountain,
+	ConstructingHouse
 };
 
 // Tile Class

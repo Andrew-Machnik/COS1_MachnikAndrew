@@ -24,6 +24,18 @@ void Tile::SetTerrain(Terrain newTerrain)
 
 std::string Tile::GetSymbol() const
 {
+	// Construction symbol
+	if (activity == TileActivity::ConstructingHouse)
+	{
+		return "C ";
+	}
+
+	// Completed building symbol
+	if (building == Building::House)
+	{
+		return "H ";
+	}
+
 	switch (terrain)
 	{
 	case Terrain::Grassland:
@@ -46,6 +58,18 @@ std::string Tile::GetSymbol() const
 // Terrain background color
 std::string Tile::GetColor() const
 {
+	// Construction background color
+	if (activity == TileActivity::ConstructingHouse)
+	{
+		return "\033[48;2;230;197;45m";
+	}
+
+	// House background color
+	if (building == Building::House)
+	{
+		return "\033[48;2;156;99;59m";
+	}
+
 	switch (terrain)
 	{
 	case Terrain::Grassland:

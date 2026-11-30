@@ -12,6 +12,11 @@ private:
 	int food;
 	int wood;
 	int stone;
+
+	// Houseing statistics
+	int houses;
+	int housingCapacity;
+	bool constructionActive;
 	
 	// Previous turn
 	int previousPopulation;

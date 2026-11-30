@@ -21,7 +21,14 @@ void World::Display() const
 			int index = y * width + x;
 
 			// Display terrain & buildings
-			if (tiles[index].GetBuilding() == Building::Settlement)
+			if (tiles[index].GetActivity() == TileActivity::ConstructingHouse ||
+				tiles[index].GetBuilding() == Building::House)
+			{
+				std::cout << tiles[index].GetColor()
+					<< tiles[index].GetSymbol()
+					<< "\033[0m";
+			}
+			else if (tiles[index].GetBuilding() == Building::Settlement)
 			{
 				std::cout << "\033[48;2;150;0;150m"
 					<< "S "
@@ -297,4 +304,67 @@ bool World::ExpandTerritory(int ownerID)
 	tiles[index].SetOwnerID(ownerID);
 
 	return true;
+}
+
+// Start house construction
+bool World::StartHouseConstruction(int ownerID)
+{
+	if (ownerID == 0)
+	{
+		return false;
+	}
+
+	for (Tile& tile : tiles)
+	{
+		if (tile.GetOwnerID() == ownerID &&
+			tile.GetTerrain() == Terrain::Grassland &&
+			tile.GetBuilding() == Building::None &&
+			tile.GetActivity() == TileActivity::None)
+		{
+			tile.SetActivity(TileActivity::ConstructingHouse);
+			tile.SetTurnsRemaining(3);
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// Update active construction
+void World::UpdateConstruction()
+{
+	for (Tile& tile : tiles)
+	{
+		if (tile.GetActivity() == TileActivity::ConstructingHouse)
+		{
+			int remaining = tile.GetTurnsRemaining() - 1;
+
+			tile.SetTurnsRemaining(remaining);
+
+			if (remaining <= 0)
+			{
+				tile.SetBuilding(Building::House);
+				tile.SetActivity(TileActivity::None);
+				tile.SetTurnsRemaining(0);
+			}
+		}
+	}
+}
+
+// Count completed buildings
+int World::CountBuildings(int ownerID, Building building) const
+{
+	int count = 0;
+
+	for (const Tile& tile : tiles)
+	{
+		if (tile.GetOwnerID() == ownerID &&
+			tile.GetBuilding() == building)
+		{
+			count++;
+		}
+	}
+
+	return count;
 }

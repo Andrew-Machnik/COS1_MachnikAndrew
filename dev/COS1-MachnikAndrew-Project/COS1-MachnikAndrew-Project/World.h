@@ -32,4 +32,9 @@ public:
 	// Territory management
 	int CountTerritory(int ownerID) const;
 	bool ExpandTerritory(int ownerID);
+
+	// Building construction
+	bool StartHouseConstruction(int ownerID);
+	void UpdateConstruction();
+	int CountBuildings(int ownerID, Building building) const;
 };

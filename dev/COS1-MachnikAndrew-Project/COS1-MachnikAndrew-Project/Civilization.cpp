@@ -19,6 +19,11 @@ void Civilization::Reset()
 	wood = 20;
 	stone = 10;
 
+	// Initialize housing
+	houses = 0;
+	housingCapacity = 20;
+	constructionActive = false;
+
 	// Initialize previous stats
 	previousPopulation = population;
 	previousFood = food;
@@ -47,6 +52,24 @@ void Civilization::Update(World& world)
 		std::cout << "Your civilization has collapsed.\n";
 		return;
 	}
+
+	// Update building construction
+	world.UpdateConstruction();
+
+	// Count completed houses
+	int completedHouses = world.CountBuildings(1, Building::House);
+
+	if (completedHouses > houses)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back("House construction completed!");
+	}
+
+	houses = completedHouses;
+
+	// Calculate housing capacity
+	housingCapacity = 20 + houses * 10;
 
 	// Count available terrain
 	int grassland = world.CountTerrain(Terrain::Grassland);
@@ -148,14 +171,25 @@ void Civilization::Update(World& world)
 			"Food shortage! Population decreased by "
 			+ std::to_string(decline) + ".");
 	}
-	else if (food >= population * 3)
+	else if (food >= population * 3 &&
+		population < housingCapacity)
 	{
 		int growth = population / 20 + 1;
+
+		if (population + growth > housingCapacity)
+		{
+			growth = housingCapacity - population;
+		}
+
 		population += growth;
 
 		turnEvents.push_back(
 			"Food surplus! Population increased by "
 			+ std::to_string(growth) + ".");
+	}
+	else if (population >= housingCapacity)
+	{
+		turnEvents.push_back("Housing capacity reached. Population growth halted.");
 	}
 	else
 	{
@@ -187,6 +221,37 @@ void Civilization::Update(World& world)
 		if (world.ExpandTerritory(1))
 		{
 			turnEvents.push_back("Civilization claimed new territory!");
+		}
+	}
+
+	// Auto house construction
+	const int houseWoodCost = 10;
+	const int houseStoneCost = 5;
+
+	if (population > 0 &&
+		population * 100 >= housingCapacity * 80 &&
+		!constructionActive)
+	{
+		if (wood >= houseWoodCost &&
+			stone >= houseStoneCost)
+		{
+			if (world.StartHouseConstruction(1))
+			{
+				wood -= houseWoodCost;
+				stone -= houseStoneCost;
+
+				constructionActive = true;
+
+				turnEvents.push_back("House construction started!");
+			}
+			else
+			{
+				turnEvents.push_back("No available land for housing.");
+			}
+		}
+		else
+		{
+			turnEvents.push_back("Insufficient resourses to build housing.");
 		}
 	}
 }
@@ -221,6 +286,18 @@ void Civilization::Display() const
 		<< "Stone:" << stone
 		<< " (" << std::showpos << stoneChange
 		<< std::noshowpos << ")\n";
+
+	std::cout << std::left << std::setw(15)
+		<< "Houses: " << houses << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Housing: " << population
+		<< "/" << housingCapacity << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Construction:"
+		<< (constructionActive ? "Active" : "None")
+		<< '\n';
 
 	std::cout << std::right;
 }

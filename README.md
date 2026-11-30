@@ -102,6 +102,20 @@ Implemented neighboring tile detection
 Fixed territory expansion logic
 Next Steps: Implement forest clearing, mountain excavation, auto construction, housing, and functional resource production buildings
 
+11/29
+Overview: Implemented autonomous construction, housing capacity, and the connection between population growth and territorial expansion
+Challenges: Found bugs when testing new additions
+	Specifically territorial expansion, housing demand, and resources available
+Accomplishments:
+Implemented housing constuction
+Added construction progress and completion
+Implemented housing capacity limits
+Connected population growth to available housing
+Connected construction to territorial ownership
+Made construction cost wood and stone resources
+Updated civilization stats & turn events
+Next Steps: Improve territorial expansion to account for civilization needs, fix housing construction, improve resource gathering and consumption, and add additional functional buildings
+
 ### Week 2
 
 My next stand up will go here...
