@@ -1,50 +1,120 @@
-# 🚀 Welcome to Project & Portfolio!
-
-This repository will be used to keep track of research and development conducted in this class. Follow the instructions below to get started.
-cos
-### Getting Started
-
-**1.** Review the [About](./docs/01_about/README.md) README and all of the links it provides.
-
-**2.** Review the documentation and [Getting Started](./docs/02_getting_started/README.md) steps in this repository's docs folder.
-
-**3.** Attend the first Live Lecture to see a live setup demo. If you are unable to attend, make sure to watch the archive.
-
-### Next Steps...
-
-After completing the above steps, feel free to begin updating this readme where indicated below. Remember to update this document each week to receive proper credit for the weekly Milestone assignment.
-
-<br>
-
-> ❗️ &nbsp; Now that you have read to this point, go ahead and delete this sentence and everything above it.
-
-<br>
-
 # Project & Portfolio 1
 
-### Student First & Last Name
+Andrew Machnik
 
-Hello my name is [enter name]. I am a student from [where are you from?]. The purpose of this repository is to practice development using version control. This work will help me begin to build a portfolio of skills and accomplishment that can be shared in the future.
+Hello my name is Andrew Machnik. I am a student from Golden, CO. The purpose of this repository is to practice development using version control. This work will help me begin to build a portfolio of skills and accomplishment that can be shared in the future.
 
-<br>
-
-## 📢 &nbsp; Weekly Stand Up
+## 📢  Weekly Stand Up
 
 Each week I will summarize my milestone activity and progress by writing a stand-up. A stand-up is meant to be a succinct update on how things are going. Use these prompts as a guide on what to write about:
 
 ⚙️ Overview - What I worked on this past week
-<br>
-🌵 Challenges - What problems did I have & how I'm addressing them
-<br>
-🏆 Accomplishments - What is something I "leveled up" on this week
-<br>
-🔮 Next Steps - What I plan to prioritize and do next
 
-<br>
+🌵 Challenges - What problems did I have & how I'm addressing them
+
+🏆 Accomplishments - What is something I "leveled up" on this week
+
+🔮 Next Steps - What I plan to prioritize and do next
 
 ### Week 1
 
-Replace this paragraph with your stand up for this week. Use the prompts above to summarize your most recent milestone activity and work.
+11/23/26:
+Overview: I began working on a turn-based civilization simulation game. I wanted to create some sort of Age of Empires meets Civilization meets Godus with some generic builder feels in there. I created the initial World and Tile classes so far. 
+Challenges: I am using Obsidian for the first time, and I am using a lot more of GitHub than ever before.
+Accomplishments: 
+I added the initial class structures and committed / pushed both to the newly created repo.
+Next Steps: Next, I plan to create randomized terrain tile generation, a main menu, and hopefully the rest of the game.
+
+11/24:
+Overview: Continued work on my simulation project. Added lots to make the game work smoothly.
+Challenges: AdvanceTurn mechanic was tricky
+Accomplishments:
+Added random terrain generation
+Created Game class
+Added Main Menu
+Added Turns - with counter
+Next Steps: Make the world look better... add the Civilization class. Figure out population and resources.
+
+11/25:
+Overview: Continued working. Focused on civilization, population, and resources
+Challenges: Balancing population growth and decline. Also, randomizing resource production from turn-to-turn
+Accomplishments:
+Created Civilization class
+Added food, wood, and stone production
+	Added food consumption
+Added population growth and decline
+Randomized resource production
+Added population status messages
+Next steps: Add world sizes, improve the terrain generation, and make the console app look better (easier to read)
+
+11/26:
+Overview: Working on world generation, resource management, and console appearance
+Challenges: Balancing resource production across world size.
+	Larger worlds produce too many resources
+		Wood and stone have no true purpose outside of consumption right now
+Accomplishments:
+Added selectable world sizes
+Improved terrain generation
+	Changed the look to colors
+	Added "grouped" regions
+Added population-based resource production limits
+Added wood and stone consumption
+Next steps: Improve console layout and readability, display resource changes between turns, and FIX THE RESOURCE BALANCING ISSUE
+
+11/26 (pt. 2)
+Overview: Tried to fix the resource balancing issues.
+Challenges: The resource balancing issues (while wood and stone have no real purpose). Still have excessive population and resource growth...
+Accomplishments:
+Added total tile calculations
+Added terrain density calculations
+Added dynamic resource scaling
+	Adjusted wood gathering efficiency
+Added finite terrain production limits
+Next Steps: Improve console layout and readability, display resource changes between turns, FIX THE RESOURCE BALANCING (after resources are given a purpose), and add civilization development
+
+11/27
+Overview: Improved console layout, civilization statistics, turn events, and procedural world generation (improved current build)
+Challenges: Aligning the civilization stats, figuring out the random terrain creation equations, and resource balancing problem still remains
+Accomplishments:
+Improved console layout / readability
+Updated console to have sectional headings
+Added civilization stats,
+Updates for population and resources between turns
+Added turn event section
+	Population and resource updates
+Improved procedural terrain generation
+
+11/28
+Overview: Began developing the civilization system with layered world tiles, civilization starting locations, territorial ownership, and auto territorial expansion
+Challenges: Figuring out how to expand the tile system without removing the original system
+Calculating neighboring tile positions within a one-dimensional vector in a two-dimensional world
+	Ensuring that the expansion does not exceed the boundaries of the map OR connect opposite edges of the map
+	** Calculating neighboring tile positions with world coordinates and vector indexes **
+		Event message appearing without territory being claimed
+Accomplishments:
+Added building types
+Added civilization ownership
+Added terrain activities and durations
+Implemented civilization starting points
+Added population-based territory expansion
+Implemented neighboring tile detection
+	Used gold for claimed territory
+Fixed territory expansion logic
+Next Steps: Implement forest clearing, mountain excavation, auto construction, housing, and functional resource production buildings
+
+11/29
+Overview: Implemented autonomous construction, housing capacity, and the connection between population growth and territorial expansion
+Challenges: Found bugs when testing new additions
+	Specifically territorial expansion, housing demand, and resources available
+Accomplishments:
+Implemented housing constuction
+Added construction progress and completion
+Implemented housing capacity limits
+Connected population growth to available housing
+Connected construction to territorial ownership
+Made construction cost wood and stone resources
+Updated civilization stats & turn events
+Next Steps: Improve territorial expansion to account for civilization needs, fix housing construction, improve resource gathering and consumption, and add additional functional buildings
 
 ### Week 2
 

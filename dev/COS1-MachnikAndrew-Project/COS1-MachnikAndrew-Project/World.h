@@ -1,0 +1,40 @@
+#pragma once
+
+#include "Tile.h"
+#include <vector>
+
+// World Class
+class World
+{
+private:
+	int width;
+	int height;
+
+	// Store world tiles
+	std::vector<Tile> tiles;
+
+public:
+	World(int worldWidth, int worldHeight);
+
+	void Display() const;
+
+	void Generate();
+
+	int CountTerrain(Terrain terrain) const;
+
+	int GetTotalTiles() const;
+
+	void Resize(int worldWidth, int worldHeight);
+
+	// Settlement Placement
+	bool PlaceSettlement(int ownerID);
+
+	// Territory management
+	int CountTerritory(int ownerID) const;
+	bool ExpandTerritory(int ownerID);
+
+	// Building construction
+	bool StartHouseConstruction(int ownerID);
+	void UpdateConstruction();
+	int CountBuildings(int ownerID, Building building) const;
+};
