@@ -118,7 +118,18 @@ Next Steps: Improve territorial expansion to account for civilization needs, fix
 
 ### Week 2
 
-My next stand up will go here...
+12/1
+Overview: Continued working on civilization expansion, housing construction, and intelligent building placement. Began working on fixes for project (population growth and available housing)
+Challenges: Civilization occasionally struggled to find housing. Building placement & territorial expansion also require improvements
+Accomplishments:
+Improved territorial expansion
+Implemented minimum terrain requirements
+	Reduced wood consumption
+	Removed passive stone consumption
+Added housing-driven territorial expansion
+Implemented intelligent housing placement based on nearby buildings
+	Corrected tile indexing & population location selection
+Next Steps: Expand the construction system to support multiple building types, implement building-based resource production, and improve auto civilization development
 
 ### Week 3
 

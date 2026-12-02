@@ -31,7 +31,7 @@ public:
 
 	// Territory management
 	int CountTerritory(int ownerID) const;
-	bool ExpandTerritory(int ownerID);
+	bool ExpandTerritory(int ownerID, bool prioritizeGrassland = false);
 
 	// Building construction
 	bool StartHouseConstruction(int ownerID);

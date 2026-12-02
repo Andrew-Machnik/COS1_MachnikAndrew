@@ -151,8 +151,8 @@ void Civilization::Update(World& world)
 
 	// Resource consumption
 	food -= population;
-	wood -= population / 3;
-	stone -= population / 5;
+	wood -= population / 5;
+	//stone -= population / 5;
 
 	if (wood < 0)
 		wood = 0;
@@ -213,7 +213,7 @@ void Civilization::Update(World& world)
 	}
 
 	// Auto territorial expansion
-	int territoryLimit = population / 10;
+	int territoryLimit = 3 + population / 10;
 	int ownedTerritory = world.CountTerritory(1);
 
 	if (population > 0 && ownedTerritory < territoryLimit)
@@ -246,7 +246,17 @@ void Civilization::Update(World& world)
 			}
 			else
 			{
-				turnEvents.push_back("No available land for housing.");
+				// Expand territory when housing requires more land
+				if (world.ExpandTerritory(1, true))
+				{
+					turnEvents.push_back(
+						"Civilization expanded to find land for housing.");
+				}
+				else
+				{
+					turnEvents.push_back(
+						"No available land for housing.");
+				}
 			}
 		}
 		else

@@ -61,7 +61,7 @@ void World::Generate()
 	// Random region positions
 	std::uniform_int_distribution<int> randomX(0, width - 1);
 	std::uniform_int_distribution<int> randomY(0, height - 1);
-	std::uniform_int_distribution<int> radius(1, 3);
+	std::uniform_int_distribution<int> radius(2, 3);
 	std::uniform_real_distribution<double> boundaryVariation(0.75, 1.25);
 
 	// Initialize world tiles
@@ -75,14 +75,14 @@ void World::Generate()
 	}
 
 	// Determin number of regions
-	int regionCount = width * height / 60 + 1;
+	int regionCount = width * height / 40 + 1;
 	if (regionCount < 3)
 	{
 		regionCount = 3;
 	}
 
 	std::discrete_distribution<int> terrainType(
-		{ 50, 30, 20 }
+		{ 60, 20, 20 }
 	);
 
 	// Generate terrain regions
@@ -125,7 +125,7 @@ void World::Generate()
 					(dy * dy) / (radiusY * radiusY);
 
 				// Random terrain boundaries
-				if (distance<= boundaryVariation(generator))
+				if (distance <= boundaryVariation(generator))
 				{
 					int index = y * width + x;
 
@@ -139,7 +139,9 @@ void World::Generate()
 		}
 	}
 
-	// Make all terrain types appear
+	// Minimum terrain coverage
+	int totalTiles = GetTotalTiles();
+
 	Terrain requiredTerrain[] =
 	{
 		Terrain::Grassland,
@@ -148,20 +150,36 @@ void World::Generate()
 		Terrain::Mountain
 	};
 
-	for (Terrain terrain : requiredTerrain)
+	int minimumTiles[] =
 	{
-		if (CountTerrain(terrain) == 0)
+		(totalTiles * 45 + 99) / 100,
+		(totalTiles * 15 + 99) / 100,
+		(totalTiles * 5 + 99) / 100,
+		(totalTiles * 5 + 99) / 100
+	};
+
+	// Balance terrain coverage
+	for (int i = 0; i < 4; i++)
+	{
+		while (CountTerrain(requiredTerrain[i]) < minimumTiles[i])
 		{
-			for (Tile& tile : tiles)
+			int index = randomY(generator) * width
+				+ randomX(generator);
+
+			Terrain currentTerrain = tiles[index].GetTerrain();
+
+			for (int j = 0; j < 4; j++)
 			{
-				if (CountTerrain(tile.GetTerrain()) > 1)
+				if (currentTerrain == requiredTerrain[j] &&
+					CountTerrain(currentTerrain) > minimumTiles[j])
 				{
-					tile.SetTerrain(terrain);
+					tiles[index].SetTerrain(requiredTerrain[i]);
 					break;
 				}
 			}
 		}
 	}
+	
 }
 
 // Count terrain tiles
@@ -252,9 +270,10 @@ int World::CountTerritory(int ownerID) const
 }
 
 // Expand civilization territory
-bool World::ExpandTerritory(int ownerID)
+bool World::ExpandTerritory(int ownerID, bool prioritizeGrassland)
 {
 	std::vector<int> validTiles;
+	std::vector<int> grasslandTiles;
 
 	// Find available neighbor tiles
 	for (int y = 0; y < height; y++)
@@ -264,7 +283,7 @@ bool World::ExpandTerritory(int ownerID)
 			int index = y * width + x;
 
 			if (tiles[index].GetOwnerID() != 0 ||
-				tiles[index].GetTerrain() != Terrain::Grassland ||
+				tiles[index].GetTerrain() == Terrain::Water ||
 				tiles[index].GetBuilding() != Building::None)
 			{
 				continue;
@@ -280,6 +299,12 @@ bool World::ExpandTerritory(int ownerID)
 			if (adjacent)
 			{
 				validTiles.push_back(index);
+
+				// Identify available grassland
+				if (tiles[index].GetTerrain() == Terrain::Grassland)
+				{
+					grasslandTiles.push_back(index);
+				}
 			}
 		}
 	}
@@ -288,6 +313,12 @@ bool World::ExpandTerritory(int ownerID)
 	if (validTiles.empty())
 	{
 		return false;
+	}
+
+	// Prioritize suitable terrain
+	if (prioritizeGrassland && !grasslandTiles.empty())
+	{
+		validTiles = grasslandTiles;
 	}
 
 	// Select random territory
@@ -314,6 +345,7 @@ bool World::StartHouseConstruction(int ownerID)
 		return false;
 	}
 
+	/*
 	for (Tile& tile : tiles)
 	{
 		if (tile.GetOwnerID() == ownerID &&
@@ -326,6 +358,69 @@ bool World::StartHouseConstruction(int ownerID)
 
 			return true;
 		}
+	}
+
+	return false;
+	*/
+
+	// Track best construction location
+	int bestIndex = -1;
+	int bestScore = -1;
+
+	// Find available construction tiles
+	for (int y = 0; y < height; y++)
+	{
+		for (int x = 0; x < width; x++)
+		{
+			int index = y * width + x;
+			Tile& tile = tiles[index];
+
+			if (tile.GetOwnerID() == ownerID &&
+				tile.GetTerrain() == Terrain::Grassland &&
+				tile.GetBuilding() == Building::None &&
+				tile.GetActivity() == TileActivity::None)
+			{
+				// Score nearby buildings
+				int score = 0;
+
+				for (int dy = -1; dy <= 1; dy++)
+				{
+					for (int dx = -1; dx <= 1; dx++)
+					{
+						int nx = x + dx;
+						int ny = y + dy;
+
+						if (nx >= 0 && nx < width &&
+							ny >= 0 && ny < height)
+						{
+							int neighborIndex = ny * width + nx;
+
+							if (tiles[neighborIndex].GetOwnerID() == ownerID &&
+								tiles[neighborIndex].GetBuilding() != Building::None)
+							{
+								score++;
+							}
+						}
+					}
+				}
+
+				// Score best construction location
+				if (score > bestScore)
+				{
+					bestScore = score;
+					bestIndex = index;
+				}
+			}
+		}
+	}
+
+	// Begin construction at best location
+	if (bestIndex != -1)
+	{
+		tiles[bestIndex].SetActivity(TileActivity::ConstructingHouse);
+		tiles[bestIndex].SetTurnsRemaining(3);
+		
+		return true;
 	}
 
 	return false;
