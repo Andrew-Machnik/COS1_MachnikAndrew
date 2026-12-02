@@ -21,8 +21,9 @@ void World::Display() const
 			int index = y * width + x;
 
 			// Display terrain & buildings
-			if (tiles[index].GetActivity() == TileActivity::ConstructingHouse ||
-				tiles[index].GetBuilding() == Building::House)
+			if (tiles[index].GetActivity() != TileActivity::None ||
+				(tiles[index].GetBuilding() != Building::None &&
+				tiles[index].GetBuilding() != Building::Settlement))
 			{
 				std::cout << tiles[index].GetColor()
 					<< tiles[index].GetSymbol()
@@ -43,7 +44,8 @@ void World::Display() const
 			else
 			{
 				std::cout << tiles[index].GetColor()
-					<< "  "
+					<< (tiles[index].GetTerrain() == Terrain::Grassland
+						? "  " : tiles[index].GetSymbol())
 					<< "\033[0m";
 			}
 		}
@@ -340,28 +342,57 @@ bool World::ExpandTerritory(int ownerID, bool prioritizeGrassland)
 // Start house construction
 bool World::StartHouseConstruction(int ownerID)
 {
+	return StartBuildingConstruction(ownerID, Building::House);
+}
+
+// Start building construction
+bool World::StartBuildingConstruction(int ownerID, Building building)
+{
 	if (ownerID == 0)
 	{
 		return false;
 	}
 
-	/*
-	for (Tile& tile : tiles)
+	Terrain requiredTerrain;
+	TileActivity constructionActivity;
+	int constructionTurns;
+
+	// Determine construction requirements
+	switch (building)
 	{
-		if (tile.GetOwnerID() == ownerID &&
-			tile.GetTerrain() == Terrain::Grassland &&
-			tile.GetBuilding() == Building::None &&
-			tile.GetActivity() == TileActivity::None)
-		{
-			tile.SetActivity(TileActivity::ConstructingHouse);
-			tile.SetTurnsRemaining(3);
+	case Building::House:
+		requiredTerrain = Terrain::Grassland;
+		constructionActivity = TileActivity::ConstructingHouse;
+		constructionTurns = 3;
+		break;
 
-			return true;
-		}
+	case Building::Farm:
+		requiredTerrain = Terrain::Grassland;
+		constructionActivity = TileActivity::ConstructingFarm;
+		constructionTurns = 3;
+		break;
+
+	case Building::LumberMill:
+		requiredTerrain = Terrain::Grassland;
+		constructionActivity = TileActivity::ConstructingLumberMill;
+		constructionTurns = 3;
+		break;
+
+	case Building::Quarry:
+		requiredTerrain = Terrain::Grassland;
+		constructionActivity = TileActivity::ConstructingQuarry;
+		constructionTurns = 3;
+		break;
+
+	case Building::Warehouse:
+		requiredTerrain = Terrain::Grassland;
+		constructionActivity = TileActivity::ConstructingWarehouse;
+		constructionTurns = 3;
+		break;
+
+	default:
+		return false;
 	}
-
-	return false;
-	*/
 
 	// Track best construction location
 	int bestIndex = -1;
@@ -376,7 +407,7 @@ bool World::StartHouseConstruction(int ownerID)
 			Tile& tile = tiles[index];
 
 			if (tile.GetOwnerID() == ownerID &&
-				tile.GetTerrain() == Terrain::Grassland &&
+				tile.GetTerrain() == requiredTerrain &&
 				tile.GetBuilding() == Building::None &&
 				tile.GetActivity() == TileActivity::None)
 			{
@@ -417,33 +448,57 @@ bool World::StartHouseConstruction(int ownerID)
 	// Begin construction at best location
 	if (bestIndex != -1)
 	{
-		tiles[bestIndex].SetActivity(TileActivity::ConstructingHouse);
-		tiles[bestIndex].SetTurnsRemaining(3);
-		
+		tiles[bestIndex].SetActivity(constructionActivity);
+		tiles[bestIndex].SetTurnsRemaining(constructionTurns);
+
 		return true;
 	}
 
 	return false;
 }
 
-// Update active construction
+// Update building construction
 void World::UpdateConstruction()
 {
 	for (Tile& tile : tiles)
 	{
-		if (tile.GetActivity() == TileActivity::ConstructingHouse)
+		if (tile.GetActivity() == TileActivity::None)
+			continue;
+
+		int turns = tile.GetTurnsRemaining() - 1;
+		tile.SetTurnsRemaining(turns);
+
+		if (turns > 0)
+			continue;
+
+		switch (tile.GetActivity())
 		{
-			int remaining = tile.GetTurnsRemaining() - 1;
+		case TileActivity::ConstructingHouse:
+			tile.SetBuilding(Building::House);
+			break;
 
-			tile.SetTurnsRemaining(remaining);
+		case TileActivity::ConstructingFarm:
+			tile.SetBuilding(Building::Farm);
+			break;
 
-			if (remaining <= 0)
-			{
-				tile.SetBuilding(Building::House);
-				tile.SetActivity(TileActivity::None);
-				tile.SetTurnsRemaining(0);
-			}
+		case TileActivity::ConstructingLumberMill:
+			tile.SetBuilding(Building::LumberMill);
+			break;
+
+		case TileActivity::ConstructingQuarry:
+			tile.SetBuilding(Building::Quarry);
+			break;
+
+		case TileActivity::ConstructingWarehouse:
+			tile.SetBuilding(Building::Warehouse);
+			break;
+
+		default:
+			continue;
 		}
+
+		tile.SetActivity(TileActivity::None);
+		tile.SetTurnsRemaining(0);
 	}
 }
 

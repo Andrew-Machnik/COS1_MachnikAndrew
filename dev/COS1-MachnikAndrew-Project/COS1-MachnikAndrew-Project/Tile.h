@@ -28,7 +28,11 @@ enum class TileActivity
 	None,
 	ClearingForest,
 	ExcavatingMountain,
-	ConstructingHouse
+	ConstructingHouse,
+	ConstructingFarm,
+	ConstructingLumberMill,
+	ConstructingQuarry,
+	ConstructingWarehouse
 };
 
 // Tile Class

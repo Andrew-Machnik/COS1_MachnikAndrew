@@ -17,6 +17,9 @@ private:
 	int houses;
 	int housingCapacity;
 	bool constructionActive;
+
+	// Resource building statistics
+	int farms;
 	
 	// Previous turn
 	int previousPopulation;

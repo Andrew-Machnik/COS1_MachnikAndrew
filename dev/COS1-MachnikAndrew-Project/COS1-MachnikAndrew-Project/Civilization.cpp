@@ -24,6 +24,9 @@ void Civilization::Reset()
 	housingCapacity = 20;
 	constructionActive = false;
 
+	// Initialize resource buildings
+	farms = 0;
+
 	// Initialize previous stats
 	previousPopulation = population;
 	previousFood = food;
@@ -70,6 +73,18 @@ void Civilization::Update(World& world)
 
 	// Calculate housing capacity
 	housingCapacity = 20 + houses * 10;
+
+	// Count completed resource buildings
+	int completedFarms = world.CountBuildings(1, Building::Farm);
+
+	if (completedFarms > farms)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back("Farm construction completed!");
+	}
+
+	farms = completedFarms;
 
 	// Count available terrain
 	int grassland = world.CountTerrain(Terrain::Grassland);
@@ -148,6 +163,9 @@ void Civilization::Update(World& world)
 	food += foodProduction;
 	wood += woodProduction;
 	stone += stoneProduction;
+
+	// Resource building production bonuses
+	foodProduction += farms * 10;
 
 	// Resource consumption
 	food -= population;
@@ -264,6 +282,30 @@ void Civilization::Update(World& world)
 			turnEvents.push_back("Insufficient resourses to build housing.");
 		}
 	}
+
+	// Auto farm construction
+	const int farmWoodCost = 15;
+	const int farmStoneCost = 5;
+	int desiredFarms = population / 20;
+
+	if (population > 0 &&
+		farms < desiredFarms &&
+		!constructionActive)
+	{
+		if (wood >= farmWoodCost &&
+			stone >= farmStoneCost)
+		{
+			if (world.StartBuildingConstruction(1, Building::Farm))
+			{
+				wood -= farmWoodCost;
+				stone -= farmStoneCost;
+
+				constructionActive = true;
+
+				turnEvents.push_back("Farm construction started!");
+			}
+		}
+	}
 }
 
 // Display civilization stats
@@ -303,6 +345,9 @@ void Civilization::Display() const
 	std::cout << std::left << std::setw(15)
 		<< "Housing: " << population
 		<< "/" << housingCapacity << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Farms:" << farms << '\n';
 
 	std::cout << std::left << std::setw(15)
 		<< "Construction:"

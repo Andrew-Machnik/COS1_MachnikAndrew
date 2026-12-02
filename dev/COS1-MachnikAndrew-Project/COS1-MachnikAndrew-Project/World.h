@@ -35,6 +35,7 @@ public:
 
 	// Building construction
 	bool StartHouseConstruction(int ownerID);
+	bool StartBuildingConstruction(int ownerID, Building building);
 	void UpdateConstruction();
 	int CountBuildings(int ownerID, Building building) const;
 };

@@ -25,15 +25,35 @@ void Tile::SetTerrain(Terrain newTerrain)
 std::string Tile::GetSymbol() const
 {
 	// Construction symbol
-	if (activity == TileActivity::ConstructingHouse)
+	if (activity == TileActivity::ConstructingHouse ||
+		activity == TileActivity::ConstructingFarm ||
+		activity == TileActivity::ConstructingLumberMill ||
+		activity == TileActivity::ConstructingQuarry ||
+		activity == TileActivity::ConstructingWarehouse)
 	{
 		return "C ";
 	}
 
 	// Completed building symbol
-	if (building == Building::House)
+	switch (building)
 	{
+	case Building::House:
 		return "H ";
+
+	case Building::Farm:
+		return "F ";
+
+	case Building::LumberMill:
+		return "L ";
+
+	case Building::Quarry:
+		return "Q ";
+	
+	case Building::Warehouse:
+		return "W ";
+
+	default:
+		break;
 	}
 
 	switch (terrain)
@@ -59,15 +79,43 @@ std::string Tile::GetSymbol() const
 std::string Tile::GetColor() const
 {
 	// Construction background color
-	if (activity == TileActivity::ConstructingHouse)
+	if (activity == TileActivity::ConstructingHouse ||
+		activity == TileActivity::ConstructingFarm ||
+		activity == TileActivity::ConstructingLumberMill ||
+		activity == TileActivity::ConstructingQuarry ||
+		activity == TileActivity::ConstructingWarehouse)
 	{
 		return "\033[48;2;230;197;45m";
 	}
 
+	/*
 	// House background color
 	if (building == Building::House)
 	{
 		return "\033[48;2;156;99;59m";
+	}
+	*/
+
+	// Completed building background colors
+	switch (building)
+	{
+	case Building::House:
+		return "\033[48;2;156;99;59m";
+
+	case Building::Farm:
+		return "\033[48;2;190;170;60m";
+
+	case Building::LumberMill:
+		return "\033[48;2;120;80;45m";
+
+	case Building::Quarry:
+		return "\033[48;2;100;110;125m";
+
+	case Building::Warehouse:
+		return "\033[48;2;65;125;160m";
+
+	default:
+		break;
 	}
 
 	switch (terrain)
