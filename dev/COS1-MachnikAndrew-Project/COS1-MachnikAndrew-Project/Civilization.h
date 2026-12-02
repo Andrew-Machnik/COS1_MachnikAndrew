@@ -20,6 +20,14 @@ private:
 
 	// Resource building statistics
 	int farms;
+	int lumberMills;
+	int quarries;
+	int warehouses;
+
+	// Resource storage capacity
+	int foodCapacity;
+	int woodCapacity;
+	int stoneCapacity;
 	
 	// Previous turn
 	int previousPopulation;

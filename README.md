@@ -132,16 +132,17 @@ Implemented intelligent housing placement based on nearby buildings
 Next Steps: Expand the construction system to support multiple building types, implement building-based resource production, and improve auto civilization development
 
 12/2
-Overview: Expanded the building system, implemented farms, and improved map readability
-Challenges: Multiple display conditions that prevented buildings from appearing properly
+Overview: Expanded the building system, implemented multiple buildings, and improved map readability
+Challenges: Multiple display conditions that prevented buildings from appearing properly, adding multiple building types, and balancing autonomous construction
 Accomplishments:
 Expanded construction system to support multiple buildings
-Implemented autonomous farm construction & food production bonuses
-Added farm statistics and construction events
+Implemented autonomous building construction & production bonuses
+	Added resource storage capacities
+Added building statistics and construction events
 Corrected construction / building display logic
-Implemented farm symbols
+Implemented building symbols
 Improved terrain appearance
-Next Steps: Implement lumber mills, quarries, and warehouses. Continue developing autonomous construction priorities, resource production, and storage limitations
+Next Steps: Continue autonomous civilization development, improve construction priorities, investigate construction tracking, and balance resource production / consumption
 
 ### Week 3
 

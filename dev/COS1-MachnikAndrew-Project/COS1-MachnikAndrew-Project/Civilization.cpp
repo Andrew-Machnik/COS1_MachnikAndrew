@@ -26,6 +26,14 @@ void Civilization::Reset()
 
 	// Initialize resource buildings
 	farms = 0;
+	lumberMills = 0;
+	quarries = 0;
+	warehouses = 0;
+
+	// Initialize resource storage capacity
+	foodCapacity = 500;
+	woodCapacity = 250;
+	stoneCapacity = 250;
 
 	// Initialize previous stats
 	previousPopulation = population;
@@ -75,7 +83,64 @@ void Civilization::Update(World& world)
 	housingCapacity = 20 + houses * 10;
 
 	// Count completed resource buildings
-	int completedFarms = world.CountBuildings(1, Building::Farm);
+	int completedFarms =
+		world.CountBuildings(1, Building::Farm);
+
+	int completedLumberMills =
+		world.CountBuildings(1, Building::LumberMill);
+
+	int completedQuarries =
+		world.CountBuildings(1, Building::Quarry);
+
+	int completedWarehouses =
+		world.CountBuildings(1, Building::Warehouse);
+
+	// Farm completion
+	if (completedFarms > farms)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back(
+			"Farm construction completed!");
+	}
+
+	// Lumber mill completion
+	if (completedLumberMills > lumberMills)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back(
+			"Lumber mill construction completed!");
+	}
+
+	// Quarry completion
+	if (completedQuarries > quarries)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back(
+			"Quarry construction completed!");
+	}
+
+	// Warehouse completion
+	if (completedWarehouses > warehouses)
+	{
+		constructionActive = false;
+
+		turnEvents.push_back(
+			"Warehouse construction completed!");
+	}
+
+	// Updated resource building statistics
+	farms = completedFarms;
+	lumberMills = completedLumberMills;
+	quarries = completedQuarries;
+	warehouses = completedWarehouses;
+
+	// Calculate resource storage capacity
+	foodCapacity = 500 + warehouses * 250;
+	woodCapacity = 250 + warehouses * 150;
+	stoneCapacity = 250 + warehouses * 150;
 
 	if (completedFarms > farms)
 	{
@@ -158,6 +223,11 @@ void Civilization::Update(World& world)
 
 	if (stoneProduction > stoneTerrainLimit)
 		stoneProduction = stoneTerrainLimit;
+
+	// Resource building production bonuses
+	foodProduction += farms * 10;
+	woodProduction += lumberMills * 8;
+	stoneProduction += quarries * 6;
 
 	// Gathered resources
 	food += foodProduction;
@@ -283,11 +353,56 @@ void Civilization::Update(World& world)
 		}
 	}
 
-	// Auto farm construction
+	// Resource building construction costs
 	const int farmWoodCost = 15;
 	const int farmStoneCost = 5;
-	int desiredFarms = population / 20;
 
+	const int lumberMillWoodCost = 20;
+	const int lumberMillStoneCost = 10;
+
+	const int quarryWoodCost = 15;
+	const int quarryStoneCost = 10;
+
+	const int warehouseWoodCost = 25;
+	const int warehouseStoneCost = 20;
+
+	// Determine desired resource buildings
+	int desiredFarms = population / 20;
+	int desiredLumberMills = population / 30;
+	int desiredQuarries = population / 40;
+
+	// Auto warehouse construction
+	if (population > 0 &&
+		(food * 100 >= foodCapacity * 80 ||
+			wood * 100 >= woodCapacity * 80 ||
+			stone * 100 >= stoneCapacity * 80))
+	{
+		if (wood >= warehouseWoodCost &&
+			stone >= warehouseStoneCost)
+		{
+			if (world.StartBuildingConstruction(
+				1, Building::Warehouse))
+			{
+				wood -= warehouseWoodCost;
+				stone -= warehouseStoneCost;
+
+				constructionActive = true;
+
+				turnEvents.push_back(
+					"Warehouse construction started!");
+			}
+			else
+			{
+				if (world.ExpandTerritory(1, true))
+				{
+					turnEvents.push_back(
+						"Civilization expanded for resource buildings.");
+				}
+			}
+		}
+	}
+
+	// Auto farm construction
 	if (population > 0 &&
 		farms < desiredFarms &&
 		!constructionActive)
@@ -295,16 +410,111 @@ void Civilization::Update(World& world)
 		if (wood >= farmWoodCost &&
 			stone >= farmStoneCost)
 		{
-			if (world.StartBuildingConstruction(1, Building::Farm))
+			if (world.StartBuildingConstruction(
+				1, Building::Farm))
 			{
 				wood -= farmWoodCost;
 				stone -= farmStoneCost;
 
 				constructionActive = true;
 
-				turnEvents.push_back("Farm construction started!");
+				turnEvents.push_back(
+					"Farm construction started!");
+			}
+			else
+			{
+				if (world.ExpandTerritory(1, true))
+				{
+					turnEvents.push_back(
+						"Civilization expanded for resource buildings.");
+				}
 			}
 		}
+	}
+
+	// Auto lumber mill construction
+	if (population > 0 &&
+		lumberMills < desiredLumberMills &&
+		!constructionActive)
+	{
+		if (wood >= lumberMillWoodCost &&
+			stone >= lumberMillStoneCost)
+		{
+			if (world.StartBuildingConstruction(
+				1, Building::LumberMill))
+			{
+				wood -= lumberMillWoodCost;
+				stone -= lumberMillStoneCost;
+
+				constructionActive = true;
+
+				turnEvents.push_back(
+					"Lumber mill construction started!");
+			}
+			else
+			{
+				if (world.ExpandTerritory(1, true))
+				{
+					turnEvents.push_back(
+						"Civilization expanded for resource buildings.");
+				}
+			}
+		}
+	}
+
+	// Auto quarry construction
+	if (population > 0 &&
+		quarries < desiredQuarries &&
+		!constructionActive)
+	{
+		if (wood >= quarryWoodCost &&
+			stone >= quarryStoneCost)
+		{
+			if (world.StartBuildingConstruction(
+				1, Building::Quarry))
+			{
+				wood -= quarryWoodCost;
+				stone -= quarryStoneCost;
+
+				constructionActive = true;
+
+				turnEvents.push_back(
+					"Quarry construction started!");
+			}
+			else
+			{
+				if (world.ExpandTerritory(1, true))
+				{
+					turnEvents.push_back(
+						"Civilization expanded for resource buildings.");
+				}
+			}
+		}
+	}
+
+	// Limit stored resources
+	if (food > foodCapacity)
+	{
+		food = foodCapacity;
+
+		turnEvents.push_back(
+			"Food storage capacity reached.");
+	}
+
+	if (wood > woodCapacity)
+	{
+		wood = woodCapacity;
+
+		turnEvents.push_back(
+			"Wood storage capacity reached.");
+	}
+
+	if (stone > stoneCapacity)
+	{
+		stone = stoneCapacity;
+
+		turnEvents.push_back(
+			"Stone storage capacity reached.");
 	}
 }
 
@@ -348,6 +558,29 @@ void Civilization::Display() const
 
 	std::cout << std::left << std::setw(15)
 		<< "Farms:" << farms << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Lumber Mills:" << lumberMills << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Quarries:" << quarries << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Warehouses:" << warehouses << '\n';
+
+	std::cout << "\n--- RESOURCE STORAGE ---\n";
+
+	std::cout << std::left << std::setw(15)
+		<< "Food" << food
+		<< "/" << foodCapacity << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Wood:" << wood
+		<< "/" << woodCapacity << '\n';
+
+	std::cout << std::left << std::setw(15)
+		<< "Stone:" << stone
+		<< "/" << stoneCapacity << '\n';
 
 	std::cout << std::left << std::setw(15)
 		<< "Construction:"
