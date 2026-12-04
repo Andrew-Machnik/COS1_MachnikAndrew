@@ -144,6 +144,16 @@ Implemented building symbols
 Improved terrain appearance
 Next Steps: Continue autonomous civilization development, improve construction priorities, investigate construction tracking, and balance resource production / consumption
 
+12/3
+Overview: Implemented random environmental events using inheritance and polymorphism
+Challenges: Resource balancing... balancing resource production, consumption, population growth, and environmental event severity
+Accomplishments:
+Created WorldEvent base class
+	Implemented Drought, Wildfire, and Earthquake derived classes
+Implemented smart pointers and runtime polymorphism
+Integrated random world events into the sim
+Next Steps: Begin second civilization architecture and enemy civilization development
+
 ### Week 3
 
 Stay tuned, this stand up is coming soon...

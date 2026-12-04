@@ -46,4 +46,11 @@ public:
 	void Display() const;
 
 	void DisplayEvents() const;
+
+	// World event effects
+	void ModifyPopulation(int amount);
+	void ModifyFood(int amount);
+	void ModifyWood(int amount);
+	void ModifyStone(int amount);
+	void AddTurnEvent(const std::string& event);
 };

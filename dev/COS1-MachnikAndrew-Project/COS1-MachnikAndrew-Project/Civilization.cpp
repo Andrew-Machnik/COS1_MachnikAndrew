@@ -1,7 +1,9 @@
 #include "Civilization.h"
+#include "WorldEvent.h"
 #include <cstdlib>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <random>
 
 
@@ -234,8 +236,36 @@ void Civilization::Update(World& world)
 	wood += woodProduction;
 	stone += stoneProduction;
 
-	// Resource building production bonuses
-	foodProduction += farms * 10;
+	// Random world events
+	std::uniform_int_distribution<int> eventChance(1, 100);
+	std::uniform_int_distribution<int> eventType(1, 3);
+
+	if (eventChance(generator) <= 15)
+	{
+		std::unique_ptr<WorldEvent> worldEvent;
+
+		switch (eventType(generator))
+		{
+		case 1:
+			worldEvent = std::make_unique<Drought>();
+			break;
+
+		case 2:
+			worldEvent = std::make_unique<Wildfire>();
+			break;
+
+		case 3:
+			worldEvent = std::make_unique<Earthquake>();
+			break;
+		}
+
+		if (worldEvent)
+		{
+			AddTurnEvent("World Event: " + worldEvent->GetName());
+			worldEvent->Apply(*this);
+
+		}
+	}
 
 	// Resource consumption
 	food -= population;
@@ -605,4 +635,55 @@ void Civilization::DisplayEvents() const
 	{
 		std::cout << "- " << event << '\n';
 	}
+}
+
+// Modify Population
+void Civilization::ModifyPopulation(int amount)
+{
+	population += amount;
+
+	if (population < 0)
+		population = 0;
+}
+
+// Modify food
+void Civilization::ModifyFood(int amount)
+{
+	food += amount;
+
+	if (food < 0)
+		food = 0;
+
+	if (food > foodCapacity)
+		food = foodCapacity;
+}
+
+// Modify wood
+void Civilization::ModifyWood(int amount)
+{
+	wood += amount;
+
+	if (wood < 0)
+		wood = 0;
+
+	if (wood > woodCapacity)
+		wood = woodCapacity;
+}
+
+// Modify stone
+void Civilization::ModifyStone(int amount)
+{
+	stone += amount;
+
+	if (stone < 0)
+		stone = 0;
+
+	if (stone > stoneCapacity)
+		stone = stoneCapacity;
+}
+
+// Add world event message
+void Civilization::AddTurnEvent(const std::string& event)
+{
+	turnEvents.push_back(event);
 }
