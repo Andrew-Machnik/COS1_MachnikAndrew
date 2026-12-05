@@ -8,9 +8,22 @@
 
 
 // Initialize civilization
-Civilization::Civilization()
+Civilization::Civilization(
+	int id, const std::string& civilizationName)
+	: ownerID(id), name(civilizationName)
 {
 	Reset();
+}
+
+// Get civilization identity
+int Civilization::GetOwnerID() const
+{
+	return ownerID;
+}
+
+const std::string& Civilization::GetName() const
+{
+	return name;
 }
 
 // Reset starting stats
@@ -62,15 +75,12 @@ void Civilization::Update(World& world)
 	// Stop development if population = 0
 	if (population == 0)
 	{
-		std::cout << "Your civilization has collapsed.\n";
+		std::cout << name << " has collapsed.\n";
 		return;
 	}
 
-	// Update building construction
-	world.UpdateConstruction();
-
 	// Count completed houses
-	int completedHouses = world.CountBuildings(1, Building::House);
+	int completedHouses = world.CountBuildings(ownerID, Building::House);
 
 	if (completedHouses > houses)
 	{
@@ -86,16 +96,16 @@ void Civilization::Update(World& world)
 
 	// Count completed resource buildings
 	int completedFarms =
-		world.CountBuildings(1, Building::Farm);
+		world.CountBuildings(ownerID, Building::Farm);
 
 	int completedLumberMills =
-		world.CountBuildings(1, Building::LumberMill);
+		world.CountBuildings(ownerID, Building::LumberMill);
 
 	int completedQuarries =
-		world.CountBuildings(1, Building::Quarry);
+		world.CountBuildings(ownerID, Building::Quarry);
 
 	int completedWarehouses =
-		world.CountBuildings(1, Building::Warehouse);
+		world.CountBuildings(ownerID, Building::Warehouse);
 
 	// Farm completion
 	if (completedFarms > farms)
@@ -143,15 +153,6 @@ void Civilization::Update(World& world)
 	foodCapacity = 500 + warehouses * 250;
 	woodCapacity = 250 + warehouses * 150;
 	stoneCapacity = 250 + warehouses * 150;
-
-	if (completedFarms > farms)
-	{
-		constructionActive = false;
-
-		turnEvents.push_back("Farm construction completed!");
-	}
-
-	farms = completedFarms;
 
 	// Count available terrain
 	int grassland = world.CountTerrain(Terrain::Grassland);
@@ -211,10 +212,25 @@ void Civilization::Update(World& world)
 	int woodTerrainLimit = forest * 4;
 	int stoneTerrainLimit = mountain * 5;
 
-	// Random resource production
-	foodProduction = foodProduction + harvest(generator) / 100;
-	woodProduction = woodProduction + harvest(generator) / 100;
-	stoneProduction = stoneProduction + harvest(generator) / 100;
+	// Random resource porduction
+	foodProduction = static_cast<int>(
+		foodProduction * (harvest(generator) / 100.0));
+
+	woodProduction = static_cast<int>(
+		woodProduction * (harvest(generator) / 100.0));
+
+	stoneProduction = static_cast<int>(
+		stoneProduction * (harvest(generator) / 100.0));
+
+	// Limit porduction per population
+	if (foodProduction > foodLimit)
+		foodProduction = foodLimit;
+
+	if (woodProduction > woodLimit)
+		woodProduction = woodLimit;
+
+	if (stoneProduction > stoneLimit)
+		stoneProduction = stoneLimit;
 
 	// Limit production per terrain
 	if (foodProduction > foodTerrainLimit)
@@ -225,6 +241,8 @@ void Civilization::Update(World& world)
 
 	if (stoneProduction > stoneTerrainLimit)
 		stoneProduction = stoneTerrainLimit;
+
+
 
 	// Resource building production bonuses
 	foodProduction += farms * 10;
@@ -265,6 +283,13 @@ void Civilization::Update(World& world)
 			worldEvent->Apply(*this);
 
 		}
+	}
+
+	// Check civilization survival
+	if (population <= 0)
+	{
+		turnEvents.push_back(name + " has collapsed.");
+		return;
 	}
 
 	// Resource consumption
@@ -332,11 +357,11 @@ void Civilization::Update(World& world)
 
 	// Auto territorial expansion
 	int territoryLimit = 3 + population / 10;
-	int ownedTerritory = world.CountTerritory(1);
+	int ownedTerritory = world.CountTerritory(ownerID);
 
 	if (population > 0 && ownedTerritory < territoryLimit)
 	{
-		if (world.ExpandTerritory(1))
+		if (world.ExpandTerritory(ownerID))
 		{
 			turnEvents.push_back("Civilization claimed new territory!");
 		}
@@ -353,7 +378,7 @@ void Civilization::Update(World& world)
 		if (wood >= houseWoodCost &&
 			stone >= houseStoneCost)
 		{
-			if (world.StartHouseConstruction(1))
+			if (world.StartHouseConstruction(ownerID))
 			{
 				wood -= houseWoodCost;
 				stone -= houseStoneCost;
@@ -365,7 +390,7 @@ void Civilization::Update(World& world)
 			else
 			{
 				// Expand territory when housing requires more land
-				if (world.ExpandTerritory(1, true))
+				if (world.ExpandTerritory(ownerID, true))
 				{
 					turnEvents.push_back(
 						"Civilization expanded to find land for housing.");
@@ -403,6 +428,7 @@ void Civilization::Update(World& world)
 
 	// Auto warehouse construction
 	if (population > 0 &&
+		!constructionActive &&
 		(food * 100 >= foodCapacity * 80 ||
 			wood * 100 >= woodCapacity * 80 ||
 			stone * 100 >= stoneCapacity * 80))
@@ -411,7 +437,7 @@ void Civilization::Update(World& world)
 			stone >= warehouseStoneCost)
 		{
 			if (world.StartBuildingConstruction(
-				1, Building::Warehouse))
+				ownerID, Building::Warehouse))
 			{
 				wood -= warehouseWoodCost;
 				stone -= warehouseStoneCost;
@@ -423,7 +449,7 @@ void Civilization::Update(World& world)
 			}
 			else
 			{
-				if (world.ExpandTerritory(1, true))
+				if (world.ExpandTerritory(ownerID, true))
 				{
 					turnEvents.push_back(
 						"Civilization expanded for resource buildings.");
@@ -441,7 +467,7 @@ void Civilization::Update(World& world)
 			stone >= farmStoneCost)
 		{
 			if (world.StartBuildingConstruction(
-				1, Building::Farm))
+				ownerID, Building::Farm))
 			{
 				wood -= farmWoodCost;
 				stone -= farmStoneCost;
@@ -453,7 +479,7 @@ void Civilization::Update(World& world)
 			}
 			else
 			{
-				if (world.ExpandTerritory(1, true))
+				if (world.ExpandTerritory(ownerID, true))
 				{
 					turnEvents.push_back(
 						"Civilization expanded for resource buildings.");
@@ -471,7 +497,7 @@ void Civilization::Update(World& world)
 			stone >= lumberMillStoneCost)
 		{
 			if (world.StartBuildingConstruction(
-				1, Building::LumberMill))
+				ownerID, Building::LumberMill))
 			{
 				wood -= lumberMillWoodCost;
 				stone -= lumberMillStoneCost;
@@ -483,7 +509,7 @@ void Civilization::Update(World& world)
 			}
 			else
 			{
-				if (world.ExpandTerritory(1, true))
+				if (world.ExpandTerritory(ownerID, true))
 				{
 					turnEvents.push_back(
 						"Civilization expanded for resource buildings.");
@@ -501,7 +527,7 @@ void Civilization::Update(World& world)
 			stone >= quarryStoneCost)
 		{
 			if (world.StartBuildingConstruction(
-				1, Building::Quarry))
+				ownerID, Building::Quarry))
 			{
 				wood -= quarryWoodCost;
 				stone -= quarryStoneCost;
@@ -513,7 +539,7 @@ void Civilization::Update(World& world)
 			}
 			else
 			{
-				if (world.ExpandTerritory(1, true))
+				if (world.ExpandTerritory(ownerID, true))
 				{
 					turnEvents.push_back(
 						"Civilization expanded for resource buildings.");
@@ -557,7 +583,7 @@ void Civilization::Display() const
 	int woodChange = wood - previousWood;
 	int stoneChange = stone - previousStone;
 
-	std::cout << "\n--- CIVILIZATION ---\n";
+	std::cout << "\n--- " << name << " ---\n";
 	
 	std::cout << std::left << std::setw(15)
 		<< "Population:" << population
@@ -623,7 +649,7 @@ void Civilization::Display() const
 // Display turn events
 void Civilization::DisplayEvents() const
 {
-	std::cout << "\n--- TURN EVENTS ---\n";
+	std::cout << "\n---" << name << " TURN EVENTS ---\n";
 
 	if (turnEvents.empty())
 	{

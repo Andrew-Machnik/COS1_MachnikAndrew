@@ -7,6 +7,8 @@
 // Initialize game settings
 Game::Game()
 	: world(12, 8),
+	playerCivilization(1, "Player Civilization"),
+	enemyCivilization(2, "Enemy Civilization"),
 	state(GameState::MainMenu),
 	turn(1)
 {
@@ -97,12 +99,24 @@ void Game::StartNewGame()
 	}
 
 	world.Generate();
-	civilization.Reset();
 
-	// Establish starting settlement
-	if (!world.PlaceSettlement(1))
+	// Reset civilizations
+	playerCivilization.Reset();
+	enemyCivilization.Reset();
+
+	// Establish player settlement
+	if (!world.PlaceSettlement(
+		playerCivilization.GetOwnerID()))
 	{
-		std::cout << "Unable to place settlement.\n";
+		std::cout << "Unable to place player settlement.\n";
+		return;
+	}
+
+	// Establish enemy settlement
+	if (!world.PlaceSettlement(
+		enemyCivilization.GetOwnerID()))
+	{
+		std::cout << "Unable to place enemy settlement.\n";
 		return;
 	}
 
@@ -122,15 +136,23 @@ void Game::ShowGameMenu()
 	std::cout << "\n--- WORLD MAP ---\n";
 	world.Display();
 
-	// Civilization stats
-	civilization.Display();
+	// Player civilization stats
+	playerCivilization.Display();
 
 	std::cout << "Territory: "
-		<< world.CountTerritory(1)
+		<< world.CountTerritory(playerCivilization.GetOwnerID())
 		<< " tiles\n";
 
-	// Turn events
-	civilization.DisplayEvents();
+	playerCivilization.DisplayEvents();
+
+	// Enemy civilization stats
+	enemyCivilization.Display();
+
+	std::cout << "Territory: "
+		<< world.CountTerritory(enemyCivilization.GetOwnerID())
+		<< " tiles\n";
+
+	enemyCivilization.DisplayEvents();
 
 	std::cout << "\n--- PLAYER OPTIONS ---\n";
 	std::cout << "1. Advance Turn\n";
@@ -154,7 +176,13 @@ void Game::ShowGameMenu()
 void Game::AdvanceTurn()
 {
 	++turn;
-	civilization.Update(world);
+
+	// Update world construction
+	world.UpdateConstruction();
+
+	// Update civilizations
+	playerCivilization.Update(world);
+	enemyCivilization.Update(world);
 }
 
 // Validate player input

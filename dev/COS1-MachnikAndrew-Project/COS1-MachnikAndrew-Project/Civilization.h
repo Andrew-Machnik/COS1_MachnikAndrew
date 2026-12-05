@@ -7,6 +7,10 @@
 class Civilization
 {
 private:
+	// Civilization identity
+	int ownerID;
+	std::string name;
+
 	// Civilization statistics
 	int population;
 	int food;
@@ -39,7 +43,10 @@ private:
 std::vector<std::string> turnEvents;
 
 public:
-	Civilization();
+	Civilization(int id, const std::string& civilizationName);
+	//Civilization identity
+	int GetOwnerID() const;
+	const std::string& GetName() const;
 
 	void Reset();
 	void Update(World& world);

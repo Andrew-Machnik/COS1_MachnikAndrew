@@ -21,24 +21,42 @@ void World::Display() const
 			int index = y * width + x;
 
 			// Display terrain & buildings
+			int ownerID = tiles[index].GetOwnerID();
+
 			if (tiles[index].GetActivity() != TileActivity::None ||
 				(tiles[index].GetBuilding() != Building::None &&
-				tiles[index].GetBuilding() != Building::Settlement))
+					tiles[index].GetBuilding() != Building::Settlement))
 			{
+				// Civilization building symbol colors
+				if (ownerID == 1)
+					std::cout << "\033[38;2;40;100;255m";
+				else if (ownerID == 2)
+					std::cout << "\033[38;2;255;40;40m";
+
 				std::cout << tiles[index].GetColor()
 					<< tiles[index].GetSymbol()
 					<< "\033[0m";
 			}
 			else if (tiles[index].GetBuilding() == Building::Settlement)
 			{
-				std::cout << "\033[48;2;150;0;150m"
-					<< "S "
+				// Civilization settlement colors
+				if (ownerID == 1)
+					std::cout << "\033[48;2;30;60;160m";
+				else if (ownerID == 2)
+					std::cout << "\033[48;2;160;30;30m";
+
+				std::cout << "S "
 					<< "\033[0m";
 			}
-			else if (tiles[index].GetOwnerID() != 0)
+			else if (ownerID != 0)
 			{
-				std::cout << "\033[48;2;210;180;70m"
-					<< "  "
+				// Civilization territory colors
+				if (ownerID == 1)
+					std::cout << "\033[48;2;70;130;230m";
+				else if (ownerID == 2)
+					std::cout << "\033[48;2;220;70;70m";
+
+				std::cout << "  "
 					<< "\033[0m";
 			}
 			else
@@ -274,8 +292,8 @@ int World::CountTerritory(int ownerID) const
 // Expand civilization territory
 bool World::ExpandTerritory(int ownerID, bool prioritizeGrassland)
 {
-	std::vector<int> validTiles;
-	std::vector<int> grasslandTiles;
+	std::vector<int> bestTiles;
+	int bestScore = -1;
 
 	// Find available neighbor tiles
 	for (int y = 0; y < height; y++)
@@ -284,57 +302,95 @@ bool World::ExpandTerritory(int ownerID, bool prioritizeGrassland)
 		{
 			int index = y * width + x;
 
-			if (tiles[index].GetOwnerID() != 0 ||
-				tiles[index].GetTerrain() == Terrain::Water ||
-				tiles[index].GetBuilding() != Building::None)
+			Tile* candidate = &tiles[index];
+
+			if (candidate->GetOwnerID() != 0 ||
+				candidate->GetTerrain() == Terrain::Water ||
+				candidate->GetBuilding() != Building::None)
 			{
 				continue;
 			}
 
-			// Check neighboring ownership
-			bool adjacent =
-				(x > 0 && tiles[index - 1].GetOwnerID() == ownerID) ||
-				(x < width - 1 && tiles[index + 1].GetOwnerID() == ownerID) ||
-				(y > 0 && tiles[index - width].GetOwnerID() == ownerID) ||
-				(y < height - 1 && tiles[index + width].GetOwnerID() == ownerID);
+			// Count neighboring territory
+			int ownedNeighbors = 0;
 
-			if (adjacent)
+			if (x > 0 &&
+				tiles[index - 1].GetOwnerID() == ownerID)
+				ownedNeighbors++;
+
+			if (x < width - 1 &&
+				tiles[index + 1].GetOwnerID() == ownerID)
+				ownedNeighbors++;
+
+			if (y > 0 &&
+				tiles[index - width].GetOwnerID() == ownerID)
+				ownedNeighbors++;
+
+			if (y < height - 1 &&
+				tiles[index + width].GetOwnerID() == ownerID)
+				ownedNeighbors++;
+
+			if (ownedNeighbors == 0)
+				continue;
+
+			// Score territory
+			int score = ownedNeighbors * 10;
+
+			switch (candidate->GetTerrain())
 			{
-				validTiles.push_back(index);
+			case Terrain::Grassland:
+				score += 5;
+				break;
 
-				// Identify available grassland
-				if (tiles[index].GetTerrain() == Terrain::Grassland)
-				{
-					grasslandTiles.push_back(index);
-				}
+			case Terrain::Forest:
+				score += 4;
+				break;
+
+			case Terrain::Mountain:
+				score += 3;
+				break;
+
+			default:
+				break;
+			}
+
+			// Prioritize construction land
+			if (prioritizeGrassland &&
+				candidate->GetTerrain() == Terrain::Grassland)
+			{
+				score += 100;
+			}
+
+			// Score highest scoring tiles
+			if (score > bestScore)
+			{
+				bestScore = score;
+				bestTiles.clear();
+				bestTiles.push_back(index);
+			}
+			else if (score == bestScore)
+			{
+				bestTiles.push_back(index);
 			}
 		}
 	}
 
-	// Check for expansion opporturnities
-	if (validTiles.empty())
-	{
+	// Check expansion opportunities
+	if (bestTiles.empty())
 		return false;
-	}
 
-	// Prioritize suitable terrain
-	if (prioritizeGrassland && !grasslandTiles.empty())
-	{
-		validTiles = grasslandTiles;
-	}
-
-	// Select random territory
-	std::random_device rd;
-	std::mt19937 generator(rd());
+	// Select Territory
+	static std::random_device rd;
+	static std::mt19937 generator(rd());
 
 	std::uniform_int_distribution<int> location(
-		0, static_cast<int>(validTiles.size()) - 1
+		0, static_cast<int>(bestTiles.size()) - 1
 	);
 
-	int index = validTiles[location(generator)];
+	Tile* selectedTile = &tiles[bestTiles[location(generator)]];
 
 	// Claim territory
-	tiles[index].SetOwnerID(ownerID);
+	selectedTile->SetOwnerID(ownerID);
 
 	return true;
 }

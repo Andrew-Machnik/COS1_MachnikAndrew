@@ -154,6 +154,18 @@ Implemented smart pointers and runtime polymorphism
 Integrated random world events into the sim
 Next Steps: Begin second civilization architecture and enemy civilization development
 
+12/4:
+Overview: Improved resource production and territorial expansion. Established an independent enemy civilization
+Challenges: Resource balancing... Separating civilization ownership, and ensuring construction progresses correctly for both civilizations
+Accomplishments:
+Improved territorial expansion and tile scoring
+Corrected randomized resource production calculations
+Implemented pointers within territory expansion
+Added individual civilization identities / ownership
+	Player & enemy civilizations
+		Independent civilization stats, construction, & development
+Next Steps: Expand enemy AI behavior, begin military / combat mechanics, and condense the screen between turns to fit in one page
+
 ### Week 3
 
 Stay tuned, this stand up is coming soon...
