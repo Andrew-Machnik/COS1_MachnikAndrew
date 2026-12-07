@@ -7,6 +7,8 @@
 // Initialize game settings
 Game::Game()
 	: world(12, 8),
+	playerCivilization(1, "Player Civilization"),
+	enemyCivilization(2, "Enemy Civilization"),
 	state(GameState::MainMenu),
 	turn(1)
 {
@@ -38,6 +40,8 @@ void Game::Run()
 // Display main menu
 void Game::ShowMainMenu()
 {
+	std::system("cls");
+
 	std::cout << "\n============================\n";
 	std::cout << "   CIVILIZATION SIMULATOR\n";
 	std::cout << "============================\n";
@@ -62,6 +66,8 @@ void Game::ShowMainMenu()
 // Select world size | generate world | reset game data
 void Game::StartNewGame()
 {
+	std::system("cls");
+
 	std::cout << "\n==============================\n";
 	std::cout << "       SELECT WORLD SIZE\n";
 	std::cout << "==============================\n";
@@ -97,12 +103,24 @@ void Game::StartNewGame()
 	}
 
 	world.Generate();
-	civilization.Reset();
 
-	// Establish starting settlement
-	if (!world.PlaceSettlement(1))
+	// Reset civilizations
+	playerCivilization.Reset();
+	enemyCivilization.Reset();
+
+	// Establish player settlement
+	if (!world.PlaceSettlement(
+		playerCivilization.GetOwnerID()))
 	{
-		std::cout << "Unable to place settlement.\n";
+		std::cout << "Unable to place player settlement.\n";
+		return;
+	}
+
+	// Establish enemy settlement
+	if (!world.PlaceSettlement(
+		enemyCivilization.GetOwnerID()))
+	{
+		std::cout << "Unable to place enemy settlement.\n";
 		return;
 	}
 
@@ -115,33 +133,57 @@ void Game::StartNewGame()
 // Display world | stats | player options
 void Game::ShowGameMenu()
 {
-	std::cout << "\n========================================\n";
-	std::cout << "              Turn: " << turn << '\n';
+	// Clear console
+	std::system("cls");
+
+	// Display game turn
+	std::cout << "========================================\n";
+	std::cout << "    AGE of CIVILIZATION | TURN: "
+		<< turn << '\n';
 	std::cout << "========================================\n";
 
-	std::cout << "\n--- WORLD MAP ---\n";
+	// Display world
 	world.Display();
 
-	// Civilization stats
-	civilization.Display();
+	// Map legend
+	std::cout << "\033[38;2;70;130;230mPlayer"
+		<< "\033[0m | "
+		<< "\033[38;2;220;70;70mEnemy"
+		<< "\033[0m | "
+		<< "S: Settlement | C: Construction\n";
 
-	std::cout << "Territory: "
-		<< world.CountTerritory(1)
-		<< " tiles\n";
+	// Civilization comparison
+	playerCivilization.DisplayComparison(
+		enemyCivilization, world);
 
 	// Turn events
-	civilization.DisplayEvents();
+	std::cout << "\n--- TURN EVENTS ---\n";
 
-	std::cout << "\n--- PLAYER OPTIONS ---\n";
-	std::cout << "1. Advance Turn\n";
-	std::cout << "0. Return to Main Menu\n";
+	playerCivilization.DisplayCompactEvents();
+	enemyCivilization.DisplayCompactEvents();
 
-	int choice = GetMenuChoice(0, 1);
+	// Player options
+	std::cout << "\n1. Advance Turn"
+		<< " | 2. Detailed Events"
+		<< " | 3. Main Menu\n";
+
+	int choice = GetMenuChoice(0, 2);
 
 	switch (choice)
 	{
 	case 1:
 		AdvanceTurn();
+		break;
+
+	case 2:
+		playerCivilization.DisplayEvents();
+		enemyCivilization.DisplayEvents();
+
+		std::cout << "\nPress ENTER to return...";
+		{
+			std::string input;
+			std::getline(std::cin, input);
+		}
 		break;
 
 	case 0:
@@ -154,7 +196,13 @@ void Game::ShowGameMenu()
 void Game::AdvanceTurn()
 {
 	++turn;
-	civilization.Update(world);
+
+	// Update world construction
+	world.UpdateConstruction();
+
+	// Update civilizations
+	playerCivilization.Update(world);
+	enemyCivilization.Update(world);
 }
 
 // Validate player input

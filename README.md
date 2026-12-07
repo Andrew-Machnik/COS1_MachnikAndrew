@@ -118,7 +118,67 @@ Next Steps: Improve territorial expansion to account for civilization needs, fix
 
 ### Week 2
 
-My next stand up will go here...
+12/1
+Overview: Continued working on civilization expansion, housing construction, and intelligent building placement. Began working on fixes for project (population growth and available housing)
+Challenges: Civilization occasionally struggled to find housing. Building placement & territorial expansion also require improvements
+Accomplishments:
+Improved territorial expansion
+Implemented minimum terrain requirements
+	Reduced wood consumption
+	Removed passive stone consumption
+Added housing-driven territorial expansion
+Implemented intelligent housing placement based on nearby buildings
+	Corrected tile indexing & population location selection
+Next Steps: Expand the construction system to support multiple building types, implement building-based resource production, and improve auto civilization development
+
+12/2
+Overview: Expanded the building system, implemented multiple buildings, and improved map readability
+Challenges: Multiple display conditions that prevented buildings from appearing properly, adding multiple building types, and balancing autonomous construction
+Accomplishments:
+Expanded construction system to support multiple buildings
+Implemented autonomous building construction & production bonuses
+	Added resource storage capacities
+Added building statistics and construction events
+Corrected construction / building display logic
+Implemented building symbols
+Improved terrain appearance
+Next Steps: Continue autonomous civilization development, improve construction priorities, investigate construction tracking, and balance resource production / consumption
+
+12/3
+Overview: Implemented random environmental events using inheritance and polymorphism
+Challenges: Resource balancing... balancing resource production, consumption, population growth, and environmental event severity
+Accomplishments:
+Created WorldEvent base class
+	Implemented Drought, Wildfire, and Earthquake derived classes
+Implemented smart pointers and runtime polymorphism
+Integrated random world events into the sim
+Next Steps: Begin second civilization architecture and enemy civilization development
+
+12/4:
+Overview: Improved resource production and territorial expansion. Established an independent enemy civilization
+Challenges: Resource balancing... Separating civilization ownership, and ensuring construction progresses correctly for both civilizations
+Accomplishments:
+Improved territorial expansion and tile scoring
+Corrected randomized resource production calculations
+Implemented pointers within territory expansion
+Added individual civilization identities / ownership
+	Player & enemy civilizations
+		Independent civilization stats, construction, & development
+Next Steps: Expand enemy AI behavior, begin military / combat mechanics, and condense the screen between turns to fit in one page
+
+12/6:
+Overview: Improved the console interface to display both civilizations simultaneously while reducing the amount of info displayed between turns
+Challenges: Condensing civilization stats without removing important information & fixed overlapping console output when advancing turns
+Accomplishments:
+Implemented side-by-side statistics
+	Combined resource stats w/ storage capacity
+	Combined population stats w/ housing capacity
+Implemented condensed turn event messages
+	Added detailed events option
+	Added civilization map legend
+Condensed menu options
+Implemented console refresh between turns
+Next Steps: Add military buildings & combat system (dice-based)
 
 ### Week 3
 

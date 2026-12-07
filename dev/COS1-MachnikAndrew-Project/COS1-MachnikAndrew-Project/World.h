@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Tile.h"
 #include <vector>
 
@@ -31,10 +30,11 @@ public:
 
 	// Territory management
 	int CountTerritory(int ownerID) const;
-	bool ExpandTerritory(int ownerID);
+	bool ExpandTerritory(int ownerID, bool prioritizeGrassland = false);
 
 	// Building construction
 	bool StartHouseConstruction(int ownerID);
+	bool StartBuildingConstruction(int ownerID, Building building);
 	void UpdateConstruction();
 	int CountBuildings(int ownerID, Building building) const;
 };

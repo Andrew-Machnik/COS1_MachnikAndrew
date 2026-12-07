@@ -1,5 +1,4 @@
 #pragma once
-
 #include "World.h"
 #include "Civilization.h"
 
@@ -17,7 +16,8 @@ class Game
 // Game functions
 private:
 	World world;
-	Civilization civilization;
+	Civilization playerCivilization;
+	Civilization enemyCivilization;
 	GameState state;
 	int turn;
 
