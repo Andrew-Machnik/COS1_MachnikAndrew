@@ -166,6 +166,20 @@ Added individual civilization identities / ownership
 		Independent civilization stats, construction, & development
 Next Steps: Expand enemy AI behavior, begin military / combat mechanics, and condense the screen between turns to fit in one page
 
+12/6:
+Overview: Improved the console interface to display both civilizations simultaneously while reducing the amount of info displayed between turns
+Challenges: Condensing civilization stats without removing important information & fixed overlapping console output when advancing turns
+Accomplishments:
+Implemented side-by-side statistics
+	Combined resource stats w/ storage capacity
+	Combined population stats w/ housing capacity
+Implemented condensed turn event messages
+	Added detailed events option
+	Added civilization map legend
+Condensed menu options
+Implemented console refresh between turns
+Next Steps: Add military buildings & combat system (dice-based)
+
 ### Week 3
 
 Stay tuned, this stand up is coming soon...

@@ -40,6 +40,8 @@ void Game::Run()
 // Display main menu
 void Game::ShowMainMenu()
 {
+	std::system("cls");
+
 	std::cout << "\n============================\n";
 	std::cout << "   CIVILIZATION SIMULATOR\n";
 	std::cout << "============================\n";
@@ -64,6 +66,8 @@ void Game::ShowMainMenu()
 // Select world size | generate world | reset game data
 void Game::StartNewGame()
 {
+	std::system("cls");
+
 	std::cout << "\n==============================\n";
 	std::cout << "       SELECT WORLD SIZE\n";
 	std::cout << "==============================\n";
@@ -129,41 +133,57 @@ void Game::StartNewGame()
 // Display world | stats | player options
 void Game::ShowGameMenu()
 {
-	std::cout << "\n========================================\n";
-	std::cout << "              Turn: " << turn << '\n';
+	// Clear console
+	std::system("cls");
+
+	// Display game turn
+	std::cout << "========================================\n";
+	std::cout << "    AGE of CIVILIZATION | TURN: "
+		<< turn << '\n';
 	std::cout << "========================================\n";
 
-	std::cout << "\n--- WORLD MAP ---\n";
+	// Display world
 	world.Display();
 
-	// Player civilization stats
-	playerCivilization.Display();
+	// Map legend
+	std::cout << "\033[38;2;70;130;230mPlayer"
+		<< "\033[0m | "
+		<< "\033[38;2;220;70;70mEnemy"
+		<< "\033[0m | "
+		<< "S: Settlement | C: Construction\n";
 
-	std::cout << "Territory: "
-		<< world.CountTerritory(playerCivilization.GetOwnerID())
-		<< " tiles\n";
+	// Civilization comparison
+	playerCivilization.DisplayComparison(
+		enemyCivilization, world);
 
-	playerCivilization.DisplayEvents();
+	// Turn events
+	std::cout << "\n--- TURN EVENTS ---\n";
 
-	// Enemy civilization stats
-	enemyCivilization.Display();
+	playerCivilization.DisplayCompactEvents();
+	enemyCivilization.DisplayCompactEvents();
 
-	std::cout << "Territory: "
-		<< world.CountTerritory(enemyCivilization.GetOwnerID())
-		<< " tiles\n";
+	// Player options
+	std::cout << "\n1. Advance Turn"
+		<< " | 2. Detailed Events"
+		<< " | 3. Main Menu\n";
 
-	enemyCivilization.DisplayEvents();
-
-	std::cout << "\n--- PLAYER OPTIONS ---\n";
-	std::cout << "1. Advance Turn\n";
-	std::cout << "0. Return to Main Menu\n";
-
-	int choice = GetMenuChoice(0, 1);
+	int choice = GetMenuChoice(0, 2);
 
 	switch (choice)
 	{
 	case 1:
 		AdvanceTurn();
+		break;
+
+	case 2:
+		playerCivilization.DisplayEvents();
+		enemyCivilization.DisplayEvents();
+
+		std::cout << "\nPress ENTER to return...";
+		{
+			std::string input;
+			std::getline(std::cin, input);
+		}
 		break;
 
 	case 0:

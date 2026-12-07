@@ -5,6 +5,7 @@
 #include <iostream>
 #include <memory>
 #include <random>
+#include <sstream>
 
 
 // Initialize civilization
@@ -646,6 +647,90 @@ void Civilization::Display() const
 	std::cout << std::right;
 }
 
+// Display civilization comparison
+void Civilization::DisplayComparison(
+	const Civilization& enemy,
+	const World& world) const
+{
+	// Format statistics | capacity | turn change
+	auto formatStat = [](int amount, int capacity, int previous)
+		{
+			std::ostringstream output;
+
+			output << amount << "/" << capacity
+				<< " (" << std::showpos << amount - previous << ")";
+
+			return output.str();
+		};
+
+	// Display comparison rows
+	auto displayRow = [](const std::string& label,
+		const std::string& playerValue,
+		const std::string& enemyValue)
+		{
+			std::cout << std::left << std::setw(17) << label
+				<< std::setw(24) << playerValue << enemyValue << '\n';
+		};
+
+	// Civilization headings
+	std::cout << "\n";
+
+	displayRow("STATISTICS", name, enemy.name);
+
+	std::cout << std::string(65, '-') << '\n';
+
+	// Population & housing
+	displayRow("Population:",
+		formatStat(population, housingCapacity, previousPopulation),
+		formatStat(enemy.population, enemy.housingCapacity, enemy.previousPopulation));
+
+	// Resources & storage
+	displayRow("Food:",
+		formatStat(food, foodCapacity, previousFood),
+		formatStat(enemy.food, enemy.foodCapacity, enemy.previousFood));
+
+	displayRow("Wood:",
+		formatStat(wood, woodCapacity, previousWood),
+		formatStat(enemy.wood, enemy.woodCapacity, enemy.previousWood));
+
+	displayRow("Stone:",
+		formatStat(stone, stoneCapacity, previousStone),
+		formatStat(enemy.stone, enemy.stoneCapacity, enemy.previousStone));
+
+	// Territory
+	displayRow("Territory:",
+		std::to_string(world.CountTerritory(ownerID)),
+		std::to_string(world.CountTerritory(enemy.ownerID)));
+
+	// Buildings
+	displayRow("Houses:",
+		std::to_string(houses),
+		std::to_string(enemy.houses));
+
+	displayRow("Farms:",
+		std::to_string(farms),
+		std::to_string(enemy.farms));
+
+	displayRow("Lumber Mills:",
+		std::to_string(lumberMills),
+		std::to_string(enemy.lumberMills));
+
+	displayRow("Quarries:",
+		std::to_string(quarries),
+		std::to_string(enemy.quarries));
+
+	displayRow("Warehouses:",
+		std::to_string(warehouses),
+		std::to_string(enemy.warehouses));
+
+	// Construction status
+	displayRow("Construction:",
+		constructionActive ? "Active" : "None",
+		enemy.constructionActive ? "Active" : "None");
+
+	std::cout << std::right;
+}
+
 // Display turn events
 void Civilization::DisplayEvents() const
 {
@@ -660,6 +745,40 @@ void Civilization::DisplayEvents() const
 	for (const std::string& event : turnEvents)
 	{
 		std::cout << "- " << event << '\n';
+	}
+}
+
+// Display compact turn events
+void Civilization::DisplayCompactEvents() const
+{
+	std::cout << name << ":\n";
+
+	if (turnEvents.empty())
+	{
+		std::cout << " No events.\n";
+		return;
+	}
+
+	// Limit displayed events
+	int displayedEvents = 0;
+	const int maximumEvents = 2;
+
+	for (const std::string& event : turnEvents)
+	{
+		if (displayedEvents >= maximumEvents)
+			break;
+
+		std::cout << " - " << event << '\n';
+
+		displayedEvents++;
+	}
+
+	// Display remaining event count
+	if (turnEvents.size() > maximumEvents)
+	{
+		std::cout << " + "
+			<< turnEvents.size() - maximumEvents
+			<< " more event(s).\n";
 	}
 }
 

@@ -53,6 +53,11 @@ public:
 	void Display() const;
 
 	void DisplayEvents() const;
+	
+	void DisplayComparison(const Civilization& enemy,
+		const World& world) const;
+
+	void DisplayCompactEvents() const;
 
 	// World event effects
 	void ModifyPopulation(int amount);
