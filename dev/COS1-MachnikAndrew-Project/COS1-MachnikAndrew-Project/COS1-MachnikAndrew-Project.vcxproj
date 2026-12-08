@@ -140,15 +140,19 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Civilization.cpp" />
+    <ClCompile Include="ConstructionSystem.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="ResourceSystem.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="World.cpp" />
     <ClCompile Include="WorldEvent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Civilization.h" />
+    <ClInclude Include="ConstructionSystem.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="ResourceSystem.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="World.h" />
     <ClInclude Include="WorldEvent.h" />

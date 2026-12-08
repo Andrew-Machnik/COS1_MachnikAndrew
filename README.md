@@ -182,7 +182,16 @@ Next Steps: Add military buildings & combat system (dice-based)
 
 ### Week 3
 
-Stay tuned, this stand up is coming soon...
+12/7:
+Overview: Addressed feedback and corrected menu issue. Implemented try/catch input validation. And restructured Civilization class into smaller, independent systems
+Challenges: Transferring existing code into separate classes while maintaining the working simulation. **WHILE TESTING** found that the AI loves building warehouses... that will need to be addressed later on
+Accomplishments:
+Corrected gameplay menu navigation
+Implemented try/catch input validation
+Created independent ResourceSystem class
+Created independent ConstructionSystem class
+	Reduced the Civilization class!!
+Next Steps: Implement the military class, recruitment, and the dice-based combat
 
 ### Week 4
 

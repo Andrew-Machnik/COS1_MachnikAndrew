@@ -1,4 +1,6 @@
 #pragma once
+#include "ConstructionSystem.h"
+#include "ResourceSystem.h"
 #include "World.h"
 #include <string>
 #include <vector>
@@ -13,37 +15,25 @@ private:
 
 	// Civilization statistics
 	int population;
-	int food;
-	int wood;
-	int stone;
 
-	// Houseing statistics
-	int houses;
-	int housingCapacity;
-	bool constructionActive;
+	// Resource system
+	ResourceSystem resources;
 
-	// Resource building statistics
-	int farms;
-	int lumberMills;
-	int quarries;
-	int warehouses;
+	// Construction System
+	ConstructionSystem construction;
 
-	// Resource storage capacity
-	int foodCapacity;
-	int woodCapacity;
-	int stoneCapacity;
-	
 	// Previous turn
 	int previousPopulation;
-	int previousFood;
-	int previousWood;
-	int previousStone;
 
 	// Turn events
-std::vector<std::string> turnEvents;
+	std::vector<std::string> turnEvents;
+
+	// Civilization development
+	void RecordTurnStatistics();
 
 public:
 	Civilization(int id, const std::string& civilizationName);
+	
 	//Civilization identity
 	int GetOwnerID() const;
 	const std::string& GetName() const;

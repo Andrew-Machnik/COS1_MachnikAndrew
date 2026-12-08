@@ -1,6 +1,7 @@
 #include "Game.h"
 #include <cstdlib>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <sstream>
 
@@ -167,7 +168,7 @@ void Game::ShowGameMenu()
 		<< " | 2. Detailed Events"
 		<< " | 3. Main Menu\n";
 
-	int choice = GetMenuChoice(0, 2);
+	int choice = GetMenuChoice(1, 3);
 
 	switch (choice)
 	{
@@ -186,7 +187,7 @@ void Game::ShowGameMenu()
 		}
 		break;
 
-	case 0:
+	case 3:
 		state = GameState::MainMenu;
 		break;
 	}
@@ -209,8 +210,6 @@ void Game::AdvanceTurn()
 int Game::GetMenuChoice(int minimum, int maximum)
 {
 	std::string input;
-	int choice;
-	char extra;
 
 	while (true)
 	{
@@ -222,17 +221,28 @@ int Game::GetMenuChoice(int minimum, int maximum)
 			return -1;
 		}
 
-		std::istringstream stream(input);
-
-		// Check input | validate range
-		if (stream >> choice &&
-			!(stream >> extra) &&
-			choice >= minimum &&
-			choice <= maximum)
+		try
 		{
+			size_t position;
+			int choice = std::stoi(input, &position);
+
+			// Validate input
+			if (position != input.length())
+			{
+				throw std::invalid_argument("Invalid input.");
+			}
+
+			// Validate range
+			if (choice < minimum || choice > maximum)
+			{
+				throw std::out_of_range("Invalid selection.");
+			}
+
 			return choice;
 		}
-
-		std::cout << "Invalid selection. Try again.\n";
+		catch (const std::exception&)
+		{
+			std::cout << "Invalid selection. Try again.\n";
+		}
 	}
 }
