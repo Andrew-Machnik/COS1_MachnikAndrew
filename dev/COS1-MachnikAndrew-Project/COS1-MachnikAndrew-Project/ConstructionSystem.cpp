@@ -310,6 +310,17 @@ bool ConstructionSystem::IsConstructionActive() const
     return constructionActive;
 }
 
+// Remove converted house
+void ConstructionSystem::RemoveHouse()
+{
+    if (houses > 0)
+    {
+        houses--;
+
+        housingCapacity = 20 + houses * 10;
+    }
+}
+
 // Resource building access
 int ConstructionSystem::GetFarms() const
 {

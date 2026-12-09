@@ -151,7 +151,7 @@ void Game::ShowGameMenu()
 		<< "\033[0m | "
 		<< "\033[38;2;220;70;70mEnemy"
 		<< "\033[0m | "
-		<< "S: Settlement | C: Construction\n";
+		<< "S: Settlement | C: Construction | B: Barracks\n";
 
 	// Civilization comparison
 	playerCivilization.DisplayComparison(
@@ -168,7 +168,17 @@ void Game::ShowGameMenu()
 		<< " | 2. Detailed Events"
 		<< " | 3. Main Menu\n";
 
-	int choice = GetMenuChoice(1, 3);
+	// Military construction option
+	std::cout << "4. Build Military Barracks";
+
+	if (!playerCivilization.CanBuildBarracks())
+	{
+		std::cout << " (Unavailable)";
+	}
+
+	std::cout << '\n';
+
+	int choice = GetMenuChoice(1, 4);
 
 	switch (choice)
 	{
@@ -190,6 +200,33 @@ void Game::ShowGameMenu()
 	case 3:
 		state = GameState::MainMenu;
 		break;
+
+	case 4:
+	{
+		if (playerCivilization.BuildBarracks(world))
+		{
+			std::cout << "\nBarracks construction started!\n";
+			std::cout << "Construction time: 5 turns.\n";
+		}
+		else
+		{
+			std::cout << "\nUnable to construct barracks.\n";
+
+			std::cout << "Requirements:\n"
+				<< "- 100 Wood\n"
+				<< "- 75 Stone\n"
+				<< "- 10 Civilian Population (11 minimum)\n"
+				<< "- 1 Completed House\n"
+				<< "- No Active Military Construction\n";
+		}
+
+		std::cout << "\nPress ENTER to return...";
+
+		std::string input;
+		std::getline(std::cin, input);
+
+		break;
+	}
 	}
 }
 

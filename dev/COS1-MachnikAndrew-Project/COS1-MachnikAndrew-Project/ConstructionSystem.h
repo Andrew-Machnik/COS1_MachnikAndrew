@@ -39,6 +39,7 @@ public:
     int GetHouses() const;
     int GetHousingCapacity() const;
     bool IsConstructionActive() const;
+    void RemoveHouse();
 
     // Resource building access
     int GetFarms() const;

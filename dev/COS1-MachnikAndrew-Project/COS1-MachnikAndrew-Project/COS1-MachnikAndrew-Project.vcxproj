@@ -143,6 +143,7 @@
     <ClCompile Include="ConstructionSystem.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Military.cpp" />
     <ClCompile Include="ResourceSystem.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="World.cpp" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Civilization.h" />
     <ClInclude Include="ConstructionSystem.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Military.h" />
     <ClInclude Include="ResourceSystem.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="World.h" />

@@ -401,6 +401,33 @@ bool World::StartHouseConstruction(int ownerID)
 	return StartBuildingConstruction(ownerID, Building::House);
 }
 
+// Start barracks construction
+bool World::StartBarracksConstruction(int ownerID)
+{
+	if (ownerID == 0)
+		return false;
+
+	// Find completed house
+	for (Tile& tile : tiles)
+	{
+		if (tile.GetOwnerID() == ownerID &&
+			tile.GetBuilding() == Building::House &&
+			tile.GetActivity() == TileActivity::None)
+		{
+			// Convert house into military construction
+			tile.SetBuilding(Building::None);
+			tile.SetActivity(
+				TileActivity::ConstructingBarracks);
+
+			tile.SetTurnsRemaining(5);
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
 // Start building construction
 bool World::StartBuildingConstruction(int ownerID, Building building)
 {
@@ -547,6 +574,10 @@ void World::UpdateConstruction()
 
 		case TileActivity::ConstructingWarehouse:
 			tile.SetBuilding(Building::Warehouse);
+			break;
+
+		case TileActivity::ConstructingBarracks:
+			tile.SetBuilding(Building::Barracks);
 			break;
 
 		default:

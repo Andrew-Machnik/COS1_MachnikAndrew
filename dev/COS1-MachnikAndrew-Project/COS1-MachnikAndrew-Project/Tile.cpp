@@ -29,7 +29,8 @@ std::string Tile::GetSymbol() const
 		activity == TileActivity::ConstructingFarm ||
 		activity == TileActivity::ConstructingLumberMill ||
 		activity == TileActivity::ConstructingQuarry ||
-		activity == TileActivity::ConstructingWarehouse)
+		activity == TileActivity::ConstructingWarehouse ||
+		activity == TileActivity::ConstructingBarracks)
 	{
 		return "C ";
 	}
@@ -51,6 +52,9 @@ std::string Tile::GetSymbol() const
 	
 	case Building::Warehouse:
 		return "W ";
+
+	case Building::Barracks:
+		return "B ";
 
 	default:
 		break;
@@ -83,7 +87,8 @@ std::string Tile::GetColor() const
 		activity == TileActivity::ConstructingFarm ||
 		activity == TileActivity::ConstructingLumberMill ||
 		activity == TileActivity::ConstructingQuarry ||
-		activity == TileActivity::ConstructingWarehouse)
+		activity == TileActivity::ConstructingWarehouse ||
+		activity == TileActivity::ConstructingBarracks)
 	{
 		return "\033[48;2;230;197;45m";
 	}
@@ -113,6 +118,9 @@ std::string Tile::GetColor() const
 
 	case Building::Warehouse:
 		return "\033[48;2;65;125;160m";
+
+	case Building::Barracks:
+		return "\033[48;2;155;165;155m";
 
 	default:
 		break;

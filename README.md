@@ -193,6 +193,17 @@ Created independent ConstructionSystem class
 	Reduced the Civilization class!!
 Next Steps: Implement the military class, recruitment, and the dice-based combat
 
+12/8:
+Overview: Finished refactoring Civilization class by moving the resource system and construction system to their own files. Implemented Military class with construction, recruitment, and additional player control
+Challenges: Integrating moved code back into game. Added military construction that replaces existing houses. Was difficult to get that to work properly
+Accomplishments:
+Created Military class
+	Added military construction requirements & resource deduction
+Added barracks construction that replaces existing houses
+Added military stats & status to turn events section
+Added player-controlled military construction
+Next steps: Implement enemy military construction and start the combat system (finally!!)
+
 ### Week 4
 
 My final stand up...

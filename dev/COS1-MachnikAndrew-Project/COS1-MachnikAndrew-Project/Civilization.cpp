@@ -38,6 +38,9 @@ void Civilization::Reset()
 	// Reset construction system
 	construction.Reset();
 
+	// Reset military system
+	military.Reset();
+
 	// Initialize previous stats
 	previousPopulation = population;
 
@@ -70,6 +73,10 @@ void Civilization::Update(World& world)
 
 	// Update building statistics
 	construction.UpdateBuildingStatistics(
+		world, ownerID, turnEvents);
+
+	// Update military construction
+	military.UpdateConstruction(
 		world, ownerID, turnEvents);
 
 	// Calculate resource storage capacity
@@ -323,6 +330,11 @@ void Civilization::DisplayComparison(
 			enemy.construction.GetHousingCapacity(),
 			enemy.previousPopulation));
 
+	// Military statistics
+	displayRow("Military Units:",
+		std::to_string(military.GetUnits()),
+		std::to_string(enemy.military.GetUnits()));
+
 	// Resources & storage
 	displayRow("Food:",
 		formatStat(
@@ -354,38 +366,46 @@ void Civilization::DisplayComparison(
 			enemy.resources.GetStoneCapacity(),
 			enemy.resources.GetPreviousStone()));
 
-	// Territory
-	displayRow("Territory:",
-		std::to_string(world.CountTerritory(ownerID)),
-		std::to_string(world.CountTerritory(enemy.ownerID)));
+			// Territory
+			displayRow("Territory:",
+				std::to_string(world.CountTerritory(ownerID)),
+				std::to_string(world.CountTerritory(enemy.ownerID)));
 
-	// Buildings
-	displayRow("Houses:",
-		std::to_string(construction.GetHouses()),
-		std::to_string(enemy.construction.GetHouses()));
+			// Buildings
+			displayRow("Houses:",
+				std::to_string(construction.GetHouses()),
+				std::to_string(enemy.construction.GetHouses()));
 
-	displayRow("Farms:",
-		std::to_string(construction.GetFarms()),
-		std::to_string(enemy.construction.GetFarms()));
+			displayRow("Farms:",
+				std::to_string(construction.GetFarms()),
+				std::to_string(enemy.construction.GetFarms()));
 
-	displayRow("Lumber Mills:",
-		std::to_string(construction.GetLumberMills()),
-		std::to_string(enemy.construction.GetLumberMills()));
+			displayRow("Lumber Mills:",
+				std::to_string(construction.GetLumberMills()),
+				std::to_string(enemy.construction.GetLumberMills()));
 
-	displayRow("Quarries:",
-		std::to_string(construction.GetQuarries()),
-		std::to_string(enemy.construction.GetQuarries()));
+			displayRow("Quarries:",
+				std::to_string(construction.GetQuarries()),
+				std::to_string(enemy.construction.GetQuarries()));
 
-	displayRow("Warehouses:",
-		std::to_string(construction.GetWarehouses()),
-		std::to_string(enemy.construction.GetWarehouses()));
+			displayRow("Warehouses:",
+				std::to_string(construction.GetWarehouses()),
+				std::to_string(enemy.construction.GetWarehouses()));
 
-	// Construction status
-	displayRow("Construction:",
-		construction.IsConstructionActive() ? "Active" : "None",
-		enemy.construction.IsConstructionActive() ? "Active" : "None");
+			displayRow("Barracks:",
+				std::to_string(military.GetBarracks()),
+				std::to_string(enemy.military.GetBarracks()));
 
-	std::cout << std::right;
+			// Construction status
+			displayRow("Construction:",
+				construction.IsConstructionActive() ? "Active" : "None",
+				enemy.construction.IsConstructionActive() ? "Active" : "None");
+
+			displayRow("Military Build:",
+				military.IsConstructionActive() ? "Active" : "None",
+				enemy.military.IsConstructionActive() ? "Active" : "None");
+
+			std::cout << std::right;
 }
 
 // Display turn events
@@ -437,6 +457,24 @@ void Civilization::DisplayCompactEvents() const
 			<< turnEvents.size() - maximumEvents
 			<< " more event(s).\n";
 	}
+}
+
+// Validate military construction
+bool Civilization::CanBuildBarracks() const
+{
+	return military.CanConstruct(
+		resources.GetWood(),
+		resources.GetStone(),
+		population,
+		construction.GetHouses());
+}
+
+// Build military barracks
+bool Civilization::BuildBarracks(World& world)
+{
+	return military.BuildBarracks(
+		world, resources, construction,
+		ownerID, population, turnEvents);
 }
 
 // Modify Population

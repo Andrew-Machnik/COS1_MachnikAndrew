@@ -19,7 +19,8 @@ enum class Building
 	Farm,
 	LumberMill,
 	Quarry,
-	Warehouse
+	Warehouse,
+	Barracks
 };
 
 // Terrain actions
@@ -32,7 +33,8 @@ enum class TileActivity
 	ConstructingFarm,
 	ConstructingLumberMill,
 	ConstructingQuarry,
-	ConstructingWarehouse
+	ConstructingWarehouse,
+	ConstructingBarracks
 };
 
 // Tile Class

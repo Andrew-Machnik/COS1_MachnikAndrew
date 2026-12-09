@@ -1,5 +1,6 @@
 #pragma once
 #include "ConstructionSystem.h"
+#include "Military.h"
 #include "ResourceSystem.h"
 #include "World.h"
 #include <string>
@@ -21,6 +22,9 @@ private:
 
 	// Construction System
 	ConstructionSystem construction;
+
+	// Military system
+	Military military;
 
 	// Previous turn
 	int previousPopulation;
@@ -48,6 +52,10 @@ public:
 		const World& world) const;
 
 	void DisplayCompactEvents() const;
+
+	// Military construction
+	bool CanBuildBarracks() const;
+	bool BuildBarracks(World& world);
 
 	// World event effects
 	void ModifyPopulation(int amount);
