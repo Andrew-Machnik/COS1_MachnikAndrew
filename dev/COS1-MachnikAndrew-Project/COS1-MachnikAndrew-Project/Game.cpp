@@ -241,6 +241,9 @@ void Game::AdvanceTurn()
 	// Update civilizations
 	playerCivilization.Update(world);
 	enemyCivilization.Update(world);
+
+	// Manage enemy military
+	enemyCivilization.ManageMilitary(world);
 }
 
 // Validate player input

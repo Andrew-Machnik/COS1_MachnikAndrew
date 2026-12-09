@@ -56,6 +56,7 @@ public:
 	// Military construction
 	bool CanBuildBarracks() const;
 	bool BuildBarracks(World& world);
+	void ManageMilitary(World& world);
 
 	// World event effects
 	void ModifyPopulation(int amount);

@@ -72,6 +72,38 @@ bool Military::BuildBarracks(
 	return true;
 }
 
+// Manage auto military construction
+void Military::ManageConstruction(
+	World& world,
+	ResourceSystem& resources,
+	ConstructionSystem& construction,
+	int ownerID, int& population,
+	std::vector<std::string>& turnEvents)
+{
+	// Auto military requirements
+	const int minimumPopulation = 25;
+	const int minimumMilitary = 5;
+
+	// Protect civilian population
+	if (population < minimumPopulation)
+		return;
+
+	// Determine desired military size
+	int desiredMilitary = population / 4;
+
+	if (desiredMilitary < minimumMilitary)
+		desiredMilitary = minimumMilitary;
+
+	// Check military requirements
+	if (units >= desiredMilitary)
+		return;
+
+	// Construct military barracks
+	BuildBarracks(
+		world, resources, construction,
+		ownerID, population, turnEvents);
+}
+
 // Start military construction
 void Military::StartConstruction()
 {

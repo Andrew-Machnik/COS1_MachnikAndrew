@@ -204,6 +204,16 @@ Added military stats & status to turn events section
 Added player-controlled military construction
 Next steps: Implement enemy military construction and start the combat system (finally!!)
 
+12/9:
+Overview: Completed military system by adding military construction for enemy civilization
+Challenges: Establishing military construction priority (still in progress)
+Accomplishments:
+Added auto enemy military construction
+	Population-based recruitment targets
+		Reused military construction & recruitment functionality
+Integrated enemy military decisions to turn progression
+Next Steps: Dice-based combat & territorial conquest
+
 ### Week 4
 
 My final stand up...

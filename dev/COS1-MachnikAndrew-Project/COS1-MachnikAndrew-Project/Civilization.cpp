@@ -477,6 +477,14 @@ bool Civilization::BuildBarracks(World& world)
 		ownerID, population, turnEvents);
 }
 
+// Manage auto military
+void Civilization::ManageMilitary(World& world)
+{
+	military.ManageConstruction(
+		world, resources, construction,
+		ownerID, population, turnEvents);
+}
+
 // Modify Population
 void Civilization::ModifyPopulation(int amount)
 {

@@ -36,6 +36,12 @@ public:
 		int ownerID, int& population,
 		std::vector<std::string>& turnEvents);
 
+	void ManageConstruction(World& world,
+		ResourceSystem& resources,
+		ConstructionSystem& construction,
+		int ownerID, int& population,
+		std::vector<std::string>& turnEvents);
+
 	void StartConstruction();
 	void CompleteConstruction();
 	void UpdateConstruction(const World& world,
