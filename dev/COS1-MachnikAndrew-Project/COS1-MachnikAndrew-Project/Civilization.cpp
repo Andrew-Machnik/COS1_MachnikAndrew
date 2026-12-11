@@ -485,6 +485,23 @@ void Civilization::ManageMilitary(World& world)
 		ownerID, population, turnEvents);
 }
 
+// Military combat access
+int Civilization::GetMilitaryUnits() const
+{
+	return military.GetUnits();
+}
+
+int Civilization::GetBarracks() const
+{
+	return military.GetBarracks();
+}
+
+// Remove military casualties
+void Civilization::RemoveMilitaryUnits(int amount)
+{
+	military.RemoveUnits(amount);
+}
+
 // Modify Population
 void Civilization::ModifyPopulation(int amount)
 {

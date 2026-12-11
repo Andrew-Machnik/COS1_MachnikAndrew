@@ -395,6 +395,58 @@ bool World::ExpandTerritory(int ownerID, bool prioritizeGrassland)
 	return true;
 }
 
+// Detect shared civilization borders
+bool World::HasSharedBorder(
+	int firstOwnerID,
+	int secondOwnerID) const
+{
+	// Validate civilization ownership
+	if (firstOwnerID <= 0 ||
+		secondOwnerID <= 0 ||
+		firstOwnerID == secondOwnerID)
+	{
+		return false;
+	}
+
+	// Search civilization territory
+	for (int y = 0; y < height; y++)
+	{
+		for (int x = 0; x < width; x++)
+		{
+			int index = y * width + x;
+
+			if (tiles[index].GetOwnerID() != firstOwnerID)
+				continue;
+
+			// Check left
+			if (x > 0 &&
+				tiles[index - 1].GetOwnerID() ==
+				secondOwnerID)
+			{
+				return true;
+			}
+
+			// Check right
+			if (x < width - 1 &&
+				tiles[index - width].GetOwnerID() ==
+				secondOwnerID)
+			{
+				return true;
+			}
+
+			// Check lower
+			if (y < height - 1 &&
+				tiles[index + width].GetOwnerID() ==
+				secondOwnerID)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
 // Start house construction
 bool World::StartHouseConstruction(int ownerID)
 {

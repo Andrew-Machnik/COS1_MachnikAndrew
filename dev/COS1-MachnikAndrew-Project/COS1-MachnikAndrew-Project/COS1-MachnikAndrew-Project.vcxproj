@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Civilization.cpp" />
+    <ClCompile Include="Combat.cpp" />
     <ClCompile Include="ConstructionSystem.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
@@ -151,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Civilization.h" />
+    <ClInclude Include="Combat.h" />
     <ClInclude Include="ConstructionSystem.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Military.h" />

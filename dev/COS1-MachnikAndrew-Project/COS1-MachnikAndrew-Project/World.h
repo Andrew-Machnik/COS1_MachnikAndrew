@@ -32,6 +32,10 @@ public:
 	int CountTerritory(int ownerID) const;
 	bool ExpandTerritory(int ownerID, bool prioritizeGrassland = false);
 
+	bool HasSharedBorder(
+		int firstOwnerID,
+		int secondOwnerID) const;
+
 	// Building construction
 	bool StartHouseConstruction(int ownerID);
 	bool StartBarracksConstruction(int ownerID);

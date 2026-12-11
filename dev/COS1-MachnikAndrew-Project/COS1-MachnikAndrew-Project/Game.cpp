@@ -1,3 +1,4 @@
+#include "Combat.h"
 #include "Game.h"
 #include <cstdlib>
 #include <iostream>
@@ -18,6 +19,33 @@ Game::Game()
 // Main game loop
 void Game::Run()
 {
+	// Combat testing
+	Combat combat;
+	std::cout << "\nTEST 1: 5 vs 5\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(5, 5));
+
+	std::cout << "\nTEST 2: 15 vs 3\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(15, 3));
+
+	std::cout << "\nTEST 3: 2 vs 2\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(2, 2));
+
+	std::cout << "\nTEST 4: 5 vs 0\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(5, 0));
+
+	std::cout << "\nTEST 5: 0 vs 5\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(0, 5));
+
+	std::cout << "\nPress ENTER to continue...";
+
+	std::string testInput;
+	std::getline(std::cin, testInput);
+
 	while (state != GameState::Exit)
 	{
 		switch (state)

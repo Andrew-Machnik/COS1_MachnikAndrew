@@ -214,6 +214,17 @@ Added auto enemy military construction
 Integrated enemy military decisions to turn progression
 Next Steps: Dice-based combat & territorial conquest
 
+12/10:
+Overview: Continued development of military system by adding dice-based combat. Started foundation for military engagements & territorial conflict
+Challenges: Determining how unequal military sizes work | How tied dice rolls work | How the heck I make a tie go one way or another | Adding casualties without screwing up civilian population | Establishing territorial border detection
+Accomplishments:
+Created Combat class
+Added randomized 6-sided dice rolls
+	Added dice sorting for roll comparison
+Added defender advantage for tied rolls
+Started territorial border detection
+Next Steps: Added combat into gameplay menu, figure out auto enemy attacks, and figure out how to divide up territory after successful battles
+
 ### Week 4
 
 My final stand up...

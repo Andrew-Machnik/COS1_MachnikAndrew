@@ -58,6 +58,11 @@ public:
 	bool BuildBarracks(World& world);
 	void ManageMilitary(World& world);
 
+	// Military combat access
+	int GetMilitaryUnits() const;
+	int GetBarracks() const;
+	void RemoveMilitaryUnits(int amount);
+
 	// World event effects
 	void ModifyPopulation(int amount);
 	void ModifyFood(int amount);
