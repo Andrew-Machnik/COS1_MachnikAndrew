@@ -428,6 +428,14 @@ bool World::HasSharedBorder(
 
 			// Check right
 			if (x < width - 1 &&
+				tiles[index + 1].GetOwnerID() ==
+				secondOwnerID)
+			{
+				return true;
+			}
+
+			// Check upper
+			if (y > 0 &&
 				tiles[index - width].GetOwnerID() ==
 				secondOwnerID)
 			{
@@ -445,6 +453,82 @@ bool World::HasSharedBorder(
 	}
 
 	return false;
+}
+
+// Capture enemy territory
+bool World::CaptureTerritory(
+	int attackerID,
+	int defenderID)
+{
+	// Validate civilization ownership
+	if (attackerID <= 0 ||
+		defenderID <= 0 ||
+		attackerID == defenderID)
+	{
+		return false;
+	}
+
+	std::vector<int> availableTiles;
+
+	// Find bordering enemy territory
+	for (int y = 0; y < height; y++)
+	{
+		for (int x = 0; x < width; x++)
+		{
+			int index = y * width + x;
+			Tile& tile = tiles[index];
+
+			// Validate enemy territory
+			if (tile.GetOwnerID() != defenderID)
+				continue;
+
+			// Protect civilization settlements
+			if (tile.GetBuilding() == Building::Settlement)
+				continue;
+
+			// Check neighboring attacker territory
+			bool borderingAttacker =
+				(x > 0 &&
+					tiles[index - 1].GetOwnerID() == attackerID) ||
+
+				(x < width - 1 &&
+					tiles[index + 1].GetOwnerID() == attackerID) ||
+
+				(y > 0 &&
+					tiles[index - width].GetOwnerID() == attackerID) ||
+
+				(y < height - 1 &&
+					tiles[index + width].GetOwnerID() == attackerID);
+
+			if (borderingAttacker)
+			{
+				availableTiles.push_back(index);
+			}
+		}
+	}
+
+	// Check available territory
+	if (availableTiles.empty())
+		return false;
+
+	// Select random enemy territory
+	static std::random_device rd;
+	static std::mt19937 generator(rd());
+
+	std::uniform_int_distribution<int> location(
+		0, static_cast<int>(availableTiles.size()) - 1);
+
+	Tile& capturedTile =
+		tiles[availableTiles[location(generator)]];
+
+	// Cancel active construction
+	capturedTile.SetActivity(TileActivity::None);
+	capturedTile.SetTurnsRemaining(0);
+
+	// Transfer territorial ownership
+	capturedTile.SetOwnerID(attackerID);
+
+	return true;
 }
 
 // Start house construction
@@ -656,4 +740,39 @@ int World::CountBuildings(int ownerID, Building building) const
 	}
 
 	return count;
+}
+
+// Check active construction projects
+bool World::HasActiveConstruction(
+    int ownerID,
+    bool militaryConstruction) const
+{
+    for (const Tile& tile : tiles)
+    {
+        if (tile.GetOwnerID() != ownerID)
+            continue;
+
+        TileActivity activity = tile.GetActivity();
+
+        // Check military construction
+        if (militaryConstruction)
+        {
+            if (activity == TileActivity::ConstructingBarracks)
+                return true;
+        }
+        else
+        {
+            // Check civilian construction
+            if (activity == TileActivity::ConstructingHouse ||
+                activity == TileActivity::ConstructingFarm ||
+                activity == TileActivity::ConstructingLumberMill ||
+                activity == TileActivity::ConstructingQuarry ||
+                activity == TileActivity::ConstructingWarehouse)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
 }

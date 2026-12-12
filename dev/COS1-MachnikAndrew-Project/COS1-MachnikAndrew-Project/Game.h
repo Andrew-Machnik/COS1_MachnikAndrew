@@ -1,4 +1,5 @@
 #pragma once
+#include "Combat.h"
 #include "World.h"
 #include "Civilization.h"
 
@@ -21,10 +22,30 @@ private:
 	GameState state;
 	int turn;
 
+	// Combat system
+	Combat combat;
+
+	// Combat turn status
+	bool playerAttacked = false;
+	bool enemyAttacked = false;
+
 	void ShowMainMenu();
 	void ShowGameMenu();
 	void StartNewGame();
 	void AdvanceTurn();
+
+	// Military combat
+	bool CanAttack(
+		const Civilization& attacker,
+		const Civilization& defender,
+		bool hasAttacked) const;
+
+	void ExecuteAttack(
+		Civilization& attacker,
+		Civilization& defender,
+		bool& hasAttacked);
+
+	void ManageEnemyCombat();
 
 	int GetMenuChoice(int minimum, int maximum);
 

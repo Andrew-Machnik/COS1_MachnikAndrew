@@ -225,6 +225,23 @@ Added defender advantage for tied rolls
 Started territorial border detection
 Next Steps: Added combat into gameplay menu, figure out auto enemy attacks, and figure out how to divide up territory after successful battles
 
+12/11:
+Overview: Completed the addition of military combat and territory conquest. Both civilizations can attack and capture enemy territory (when territories are bordering each other)
+Challenges: Had a switch statement error when working on the new combat menu. When testing new combat, the two civilizations didn't border each other in larger maps, so I had to make attacking an option whenever military is available
+Accomplishments:
+Corrected territory border detection
+Added military combat
+	Player-initiated
+	Autonomous for enemy
+	Bordered territory transfers
+	Engagement without shared border
+Restricted civilizations to one attack per turn
+Added territory conquest & building ownership transfers
+Fixed the switch statement scope
+Next Steps: Complete refactoring of Civilization class, continue to fix bugs found when testing, add victory / defeat conditions, and FINAL BALANCING!!
+
+12/12:
+Overview: 
 ### Week 4
 
 My final stand up...

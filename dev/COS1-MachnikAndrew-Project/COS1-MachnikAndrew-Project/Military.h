@@ -48,6 +48,11 @@ public:
 		int ownerID,
 		std::vector<std::string>& turnEvents);
 
+	// Synchronize captured barracks
+	void SynchronizeBarracks(
+		const World& world,
+		int ownerID);
+
 	// Military management
 	void RemoveUnits(int amount);
 

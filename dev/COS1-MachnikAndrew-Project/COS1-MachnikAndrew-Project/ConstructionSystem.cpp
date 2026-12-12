@@ -101,6 +101,35 @@ void ConstructionSystem::UpdateBuildingStatistics(
     warehouses = completedWarehouses;
 }
 
+// Synchronize captured buildings
+void ConstructionSystem::SynchronizeBuildings(
+    const World& world,
+    int ownerID)
+{
+    // Update housing statistics
+    houses = world.CountBuildings(
+        ownerID, Building::House);
+
+    housingCapacity = 20 + houses * 10;
+
+    // Update resource buildings
+    farms = world.CountBuildings(
+        ownerID, Building::Farm);
+
+    lumberMills = world.CountBuildings(
+        ownerID, Building::LumberMill);
+
+    quarries = world.CountBuildings(
+        ownerID, Building::Quarry);
+
+    warehouses = world.CountBuildings(
+        ownerID, Building::Warehouse);
+
+    // Synchronize construction status
+    constructionActive =
+        world.HasActiveConstruction(ownerID, false);
+}
+
 // Manage autonomous construction
 void ConstructionSystem::ManageConstruction(
     World& world, ResourceSystem& resources,

@@ -41,6 +41,7 @@ public:
 	//Civilization identity
 	int GetOwnerID() const;
 	const std::string& GetName() const;
+	int GetPopulation() const;
 
 	void Reset();
 	void Update(World& world);
@@ -62,6 +63,9 @@ public:
 	int GetMilitaryUnits() const;
 	int GetBarracks() const;
 	void RemoveMilitaryUnits(int amount);
+
+	// Territorial conquest
+	void SynchronizeTerritory(const World& world);
 
 	// World event effects
 	void ModifyPopulation(int amount);

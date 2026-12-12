@@ -142,6 +142,20 @@ void Military::UpdateConstruction(
 	}
 }
 
+// Synchronize captured barracks
+void Military::SynchronizeBarracks(
+	const World& world,
+	int ownerID)
+{
+	// Update completed barracks
+	barracks = world.CountBuildings(
+		ownerID, Building::Barracks);
+
+	// Synchronize construction status
+	constructionActive =
+		world.HasActiveConstruction(ownerID, true);
+}
+
 // Remove military units
 void Military::RemoveUnits(int amount)
 {

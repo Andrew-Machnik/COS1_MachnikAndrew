@@ -27,6 +27,12 @@ const std::string& Civilization::GetName() const
 	return name;
 }
 
+// Get civilian population
+int Civilization::GetPopulation() const
+{
+	return population;
+}
+
 // Reset starting stats
 void Civilization::Reset()
 {
@@ -500,6 +506,26 @@ int Civilization::GetBarracks() const
 void Civilization::RemoveMilitaryUnits(int amount)
 {
 	military.RemoveUnits(amount);
+}
+
+// Synchronize captured territory
+void Civilization::SynchronizeTerritory(
+	const World& world)
+{
+	// Update captured buildings
+	construction.SynchronizeBuildings(
+		world, ownerID);
+
+	// Update captured barracks
+	military.SynchronizeBarracks(
+		world, ownerID);
+
+	// Update resource storage capacity
+	resources.UpdateCapacity(
+		construction.GetWarehouses());
+
+	// Limit stored resources
+	resources.LimitResources(turnEvents);
 }
 
 // Modify Population

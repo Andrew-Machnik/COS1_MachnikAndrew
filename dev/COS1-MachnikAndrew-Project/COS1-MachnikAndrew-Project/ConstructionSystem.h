@@ -30,6 +30,11 @@ public:
         const World& world, int ownerID,
         std::vector<std::string>& turnEvents);
 
+    // Synchronize captured buildings
+    void SynchronizeBuildings(
+        const World& world,
+        int ownerID);
+
     void ManageConstruction(
         World& world, ResourceSystem& resources,
         int ownerID, int population,
