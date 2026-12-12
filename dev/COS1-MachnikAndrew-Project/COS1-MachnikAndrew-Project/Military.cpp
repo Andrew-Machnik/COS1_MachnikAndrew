@@ -1,5 +1,6 @@
 #include "ConstructionSystem.h"
 #include "Military.h"
+#include "PopulationSystem.h"
 #include "ResourceSystem.h"
 #include "World.h"
 
@@ -34,14 +35,14 @@ bool Military::BuildBarracks(
 	World& world,
 	ResourceSystem& resources,
 	ConstructionSystem& construction,
-	int ownerID, int& population,
+	int ownerID, PopulationSystem& populationSystem,
 	std::vector<std::string>& turnEvents)
 {
 	// Validate construction requirements
 	if (!CanConstruct(
 		resources.GetWood(),
 		resources.GetStone(),
-		population,
+		populationSystem.GetPopulation(),
 		construction.GetHouses()))
 	{
 		return false;
@@ -58,7 +59,7 @@ bool Military::BuildBarracks(
 	resources.SpendStone(stoneCost);
 
 	// Convert civilian population
-	population -= populationCost;
+	populationSystem.ModifyPopulation(-populationCost);
 
 	// Update housing stats
 	construction.RemoveHouse();
@@ -77,12 +78,14 @@ void Military::ManageConstruction(
 	World& world,
 	ResourceSystem& resources,
 	ConstructionSystem& construction,
-	int ownerID, int& population,
+	int ownerID, PopulationSystem& populationSystem,
 	std::vector<std::string>& turnEvents)
 {
 	// Auto military requirements
 	const int minimumPopulation = 25;
 	const int minimumMilitary = 5;
+
+	int population = populationSystem.GetPopulation();
 
 	// Protect civilian population
 	if (population < minimumPopulation)
@@ -101,7 +104,7 @@ void Military::ManageConstruction(
 	// Construct military barracks
 	BuildBarracks(
 		world, resources, construction,
-		ownerID, population, turnEvents);
+		ownerID, populationSystem, turnEvents);
 }
 
 // Start military construction

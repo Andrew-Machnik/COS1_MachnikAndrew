@@ -5,6 +5,7 @@
 class World;
 class ResourceSystem;
 class ConstructionSystem;
+class PopulationSystem;
 
 // Military class
 class Military
@@ -33,13 +34,13 @@ public:
 	bool BuildBarracks(World& world,
 		ResourceSystem& resources,
 		ConstructionSystem& construction,
-		int ownerID, int& population,
+		int ownerID, PopulationSystem& populationSystem,
 		std::vector<std::string>& turnEvents);
 
 	void ManageConstruction(World& world,
 		ResourceSystem& resources,
 		ConstructionSystem& construction,
-		int ownerID, int& population,
+		int ownerID, PopulationSystem& populationSystem,
 		std::vector<std::string>& turnEvents);
 
 	void StartConstruction();

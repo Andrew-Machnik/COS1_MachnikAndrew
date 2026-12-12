@@ -44,10 +44,10 @@ void Game::Run()
 		combat.ResolveBattle(0, 5));
 
 	std::cout << "\nPress ENTER to continue...";
-	*/
 
 	std::string testInput;
 	std::getline(std::cin, testInput);
+	*/
 
 	while (state != GameState::Exit)
 	{

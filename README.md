@@ -241,7 +241,20 @@ Fixed the switch statement scope
 Next Steps: Complete refactoring of Civilization class, continue to fix bugs found when testing, add victory / defeat conditions, and FINAL BALANCING!!
 
 12/12:
-Overview: 
+Overview: Finished refactoring Civilization class by separating display & population management into their own systems
+Challenges: Totally screwed up when refactoring (70 errors)
+	Found duplicated code after the population transfer
+Found some gameplay features that need to be fixed (no consequence for attack vs 0 military)
+Accomplishments:
+Corrected main menu start up delay that was caused by military testing
+Refactored Civilization class
+	Added CivilizationDisplay class
+		Moved civilization stats | comparison format | turn events
+	Added PopulationSystem class
+		Moved growth | decline | housing | previous-turn stats
+Updated military recruitment to communicate w/ new classes
+REDUCED CIVILIZATION FROM ~570 LINES TO ~300
+Next Steps: Add victory / defeat conditions, resource balance adjustments, & military construction balancing.
 ### Week 4
 
 My final stand up...

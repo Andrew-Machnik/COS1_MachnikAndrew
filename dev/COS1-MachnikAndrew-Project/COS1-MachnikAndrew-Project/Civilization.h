@@ -1,21 +1,27 @@
 #pragma once
 #include "ConstructionSystem.h"
 #include "Military.h"
+#include "PopulationSystem.h"
 #include "ResourceSystem.h"
 #include "World.h"
 #include <string>
 #include <vector>
 
+class CivilizationDisplay;
+
 // Civilization Class
 class Civilization
 {
+	// Display access
+	friend class CivilizationDisplay;
+
 private:
 	// Civilization identity
 	int ownerID;
 	std::string name;
 
-	// Civilization statistics
-	int population;
+	// Population system
+	PopulationSystem populationSystem;
 
 	// Resource system
 	ResourceSystem resources;
@@ -25,9 +31,6 @@ private:
 
 	// Military system
 	Military military;
-
-	// Previous turn
-	int previousPopulation;
 
 	// Turn events
 	std::vector<std::string> turnEvents;
