@@ -182,8 +182,79 @@ Next Steps: Add military buildings & combat system (dice-based)
 
 ### Week 3
 
-Stay tuned, this stand up is coming soon...
+12/7:
+Overview: Addressed feedback and corrected menu issue. Implemented try/catch input validation. And restructured Civilization class into smaller, independent systems
+Challenges: Transferring existing code into separate classes while maintaining the working simulation. **WHILE TESTING** found that the AI loves building warehouses... that will need to be addressed later on
+Accomplishments:
+Corrected gameplay menu navigation
+Implemented try/catch input validation
+Created independent ResourceSystem class
+Created independent ConstructionSystem class
+	Reduced the Civilization class!!
+Next Steps: Implement the military class, recruitment, and the dice-based combat
 
+12/8:
+Overview: Finished refactoring Civilization class by moving the resource system and construction system to their own files. Implemented Military class with construction, recruitment, and additional player control
+Challenges: Integrating moved code back into game. Added military construction that replaces existing houses. Was difficult to get that to work properly
+Accomplishments:
+Created Military class
+	Added military construction requirements & resource deduction
+Added barracks construction that replaces existing houses
+Added military stats & status to turn events section
+Added player-controlled military construction
+Next steps: Implement enemy military construction and start the combat system (finally!!)
+
+12/9:
+Overview: Completed military system by adding military construction for enemy civilization
+Challenges: Establishing military construction priority (still in progress)
+Accomplishments:
+Added auto enemy military construction
+	Population-based recruitment targets
+		Reused military construction & recruitment functionality
+Integrated enemy military decisions to turn progression
+Next Steps: Dice-based combat & territorial conquest
+
+12/10:
+Overview: Continued development of military system by adding dice-based combat. Started foundation for military engagements & territorial conflict
+Challenges: Determining how unequal military sizes work | How tied dice rolls work | How the heck I make a tie go one way or another | Adding casualties without screwing up civilian population | Establishing territorial border detection
+Accomplishments:
+Created Combat class
+Added randomized 6-sided dice rolls
+	Added dice sorting for roll comparison
+Added defender advantage for tied rolls
+Started territorial border detection
+Next Steps: Added combat into gameplay menu, figure out auto enemy attacks, and figure out how to divide up territory after successful battles
+
+12/11:
+Overview: Completed the addition of military combat and territory conquest. Both civilizations can attack and capture enemy territory (when territories are bordering each other)
+Challenges: Had a switch statement error when working on the new combat menu. When testing new combat, the two civilizations didn't border each other in larger maps, so I had to make attacking an option whenever military is available
+Accomplishments:
+Corrected territory border detection
+Added military combat
+	Player-initiated
+	Autonomous for enemy
+	Bordered territory transfers
+	Engagement without shared border
+Restricted civilizations to one attack per turn
+Added territory conquest & building ownership transfers
+Fixed the switch statement scope
+Next Steps: Complete refactoring of Civilization class, continue to fix bugs found when testing, add victory / defeat conditions, and FINAL BALANCING!!
+
+12/12:
+Overview: Finished refactoring Civilization class by separating display & population management into their own systems
+Challenges: Totally screwed up when refactoring (70 errors)
+	Found duplicated code after the population transfer
+Found some gameplay features that need to be fixed (no consequence for attack vs 0 military)
+Accomplishments:
+Corrected main menu start up delay that was caused by military testing
+Refactored Civilization class
+	Added CivilizationDisplay class
+		Moved civilization stats | comparison format | turn events
+	Added PopulationSystem class
+		Moved growth | decline | housing | previous-turn stats
+Updated military recruitment to communicate w/ new classes
+REDUCED CIVILIZATION FROM ~570 LINES TO ~300
+Next Steps: Add victory / defeat conditions, resource balance adjustments, & military construction balancing.
 ### Week 4
 
 My final stand up...

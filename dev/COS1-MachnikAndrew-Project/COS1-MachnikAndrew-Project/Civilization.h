@@ -1,52 +1,50 @@
 #pragma once
+#include "ConstructionSystem.h"
+#include "Military.h"
+#include "PopulationSystem.h"
+#include "ResourceSystem.h"
 #include "World.h"
 #include <string>
 #include <vector>
 
+class CivilizationDisplay;
+
 // Civilization Class
 class Civilization
 {
+	// Display access
+	friend class CivilizationDisplay;
+
 private:
 	// Civilization identity
 	int ownerID;
 	std::string name;
 
-	// Civilization statistics
-	int population;
-	int food;
-	int wood;
-	int stone;
+	// Population system
+	PopulationSystem populationSystem;
 
-	// Houseing statistics
-	int houses;
-	int housingCapacity;
-	bool constructionActive;
+	// Resource system
+	ResourceSystem resources;
 
-	// Resource building statistics
-	int farms;
-	int lumberMills;
-	int quarries;
-	int warehouses;
+	// Construction System
+	ConstructionSystem construction;
 
-	// Resource storage capacity
-	int foodCapacity;
-	int woodCapacity;
-	int stoneCapacity;
-	
-	// Previous turn
-	int previousPopulation;
-	int previousFood;
-	int previousWood;
-	int previousStone;
+	// Military system
+	Military military;
 
 	// Turn events
-std::vector<std::string> turnEvents;
+	std::vector<std::string> turnEvents;
+
+	// Civilization development
+	void RecordTurnStatistics();
 
 public:
 	Civilization(int id, const std::string& civilizationName);
+	
 	//Civilization identity
 	int GetOwnerID() const;
 	const std::string& GetName() const;
+	int GetPopulation() const;
 
 	void Reset();
 	void Update(World& world);
@@ -58,6 +56,19 @@ public:
 		const World& world) const;
 
 	void DisplayCompactEvents() const;
+
+	// Military construction
+	bool CanBuildBarracks() const;
+	bool BuildBarracks(World& world);
+	void ManageMilitary(World& world);
+
+	// Military combat access
+	int GetMilitaryUnits() const;
+	int GetBarracks() const;
+	void RemoveMilitaryUnits(int amount);
+
+	// Territorial conquest
+	void SynchronizeTerritory(const World& world);
 
 	// World event effects
 	void ModifyPopulation(int amount);

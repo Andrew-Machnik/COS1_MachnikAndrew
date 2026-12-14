@@ -1,6 +1,9 @@
+#include "Combat.h"
 #include "Game.h"
 #include <cstdlib>
 #include <iostream>
+#include <random>
+#include <stdexcept>
 #include <string>
 #include <sstream>
 
@@ -17,6 +20,35 @@ Game::Game()
 // Main game loop
 void Game::Run()
 {
+	/*
+	// Combat testing
+	Combat combat;
+	std::cout << "\nTEST 1: 5 vs 5\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(5, 5));
+
+	std::cout << "\nTEST 2: 15 vs 3\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(15, 3));
+
+	std::cout << "\nTEST 3: 2 vs 2\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(2, 2));
+
+	std::cout << "\nTEST 4: 5 vs 0\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(5, 0));
+
+	std::cout << "\nTEST 5: 0 vs 5\n";
+	combat.DisplayResults(
+		combat.ResolveBattle(0, 5));
+
+	std::cout << "\nPress ENTER to continue...";
+
+	std::string testInput;
+	std::getline(std::cin, testInput);
+	*/
+
 	while (state != GameState::Exit)
 	{
 		switch (state)
@@ -125,6 +157,11 @@ void Game::StartNewGame()
 	}
 
 	turn = 1;
+
+	// Reset combat turn status
+	playerAttacked = false;
+	enemyAttacked = false;
+
 	state = GameState::Playing;
 
 	std::cout << "\nA new world has been created.\n";
@@ -150,7 +187,7 @@ void Game::ShowGameMenu()
 		<< "\033[0m | "
 		<< "\033[38;2;220;70;70mEnemy"
 		<< "\033[0m | "
-		<< "S: Settlement | C: Construction\n";
+		<< "S: Settlement | C: Construction | B: Barracks\n";
 
 	// Civilization comparison
 	playerCivilization.DisplayComparison(
@@ -167,28 +204,119 @@ void Game::ShowGameMenu()
 		<< " | 2. Detailed Events"
 		<< " | 3. Main Menu\n";
 
-	int choice = GetMenuChoice(0, 2);
+	// Military construction option
+	std::cout << "4. Build Military Barracks";
+
+	if (!playerCivilization.CanBuildBarracks())
+	{
+		std::cout << " (Unavailable)";
+	}
+
+	std::cout << '\n';
+
+	// Military combat option
+	std::cout << "5. Attack Enemy Civilization";
+
+	if (!CanAttack(
+		playerCivilization,
+		enemyCivilization,
+		playerAttacked))
+	{
+		std::cout << " (Unavailable)";
+	}
+
+	std::cout << '\n';
+
+	int choice = GetMenuChoice(1, 5);
 
 	switch (choice)
 	{
 	case 1:
+	{
 		AdvanceTurn();
 		break;
+	}
 
 	case 2:
+	{
+		// Display detailed turn events
 		playerCivilization.DisplayEvents();
 		enemyCivilization.DisplayEvents();
 
-		std::cout << "\nPress ENTER to return...";
+		std::cout << "\nPress ENTER to continue...";
+
+		std::string input;
+		std::getline(std::cin, input);
+
+		break;
+	}
+
+	case 3:
+	{
+		state = GameState::MainMenu;
+		break;
+	}
+
+	case 4:
+	{
+		// Construct military barracks
+		if (playerCivilization.BuildBarracks(world))
 		{
+			std::cout << "\nBarracks construction started!\n";
+			std::cout << "Construction will take 5 turns.\n";
+		}
+		else
+		{
+			std::cout << "\nUnable to construct barracks.\n";
+
+			std::cout << "Requirements:\n"
+				<< "- 100 Wood\n"
+				<< "- 75 Stone\n"
+				<< "- More than 10 Population\n"
+				<< "- At least 1 Completed House\n"
+				<< "- No Active Military Construction\n";
+		}
+
+		std::cout << "\nPress ENTER to continue...";
+
+		std::string input;
+		std::getline(std::cin, input);
+
+		break;
+	}
+
+	case 5:
+	{
+		// Validate player combat
+		if (CanAttack(
+			playerCivilization,
+			enemyCivilization,
+			playerAttacked))
+		{
+			ExecuteAttack(
+				playerCivilization,
+				enemyCivilization,
+				playerAttacked);
+		}
+		else
+		{
+			std::cout << "\nUnable to attack enemy civilization.\n";
+
+			std::cout << "Requirements:\n"
+				<< "- At least 1 Completed Barracks\n"
+				<< "- At least 1 Military Unit\n"
+				<< "- Enemy Military or Shared Territorial Border\n"
+				<< "- Both Civilizations Surviving\n"
+				<< "- No Previous Attack This Turn\n";
+
+			std::cout << "\nPress ENTER to continue...";
+
 			std::string input;
 			std::getline(std::cin, input);
 		}
-		break;
 
-	case 0:
-		state = GameState::MainMenu;
 		break;
+	}
 	}
 }
 
@@ -197,20 +325,223 @@ void Game::AdvanceTurn()
 {
 	++turn;
 
+	// Reset combat turn status
+	playerAttacked = false;
+	enemyAttacked = false;
+
 	// Update world construction
 	world.UpdateConstruction();
 
 	// Update civilizations
 	playerCivilization.Update(world);
 	enemyCivilization.Update(world);
+
+	// Manage enemy military
+	enemyCivilization.ManageMilitary(world);
+
+	// Manage enemy combat
+	ManageEnemyCombat();
+}
+
+// Validate military attack
+bool Game::CanAttack(
+	const Civilization& attacker,
+	const Civilization& defender,
+	bool hasAttacked) const
+{
+	// Validate combat availability
+	if (hasAttacked ||
+		attacker.GetPopulation() <= 0 ||
+		defender.GetPopulation() <= 0 ||
+		attacker.GetBarracks() <= 0 ||
+		attacker.GetMilitaryUnits() <= 0)
+	{
+		return false;
+	}
+
+	// Prevent unnecessary distant attacks
+	if (defender.GetMilitaryUnits() <= 0)
+	{
+		return world.HasSharedBorder(
+			attacker.GetOwnerID(),
+			defender.GetOwnerID());
+	}
+
+	return true;
+}
+
+// Execute military attack
+void Game::ExecuteAttack(
+	Civilization& attacker,
+	Civilization& defender,
+	bool& hasAttacked)
+{
+	// Validate attack requirements
+	if (!CanAttack(attacker, defender, hasAttacked))
+	{
+		std::cout << "\nAttack unavailable.\n";
+		return;
+	}
+
+	// Record military attack
+	hasAttacked = true;
+
+	// Determine combat type
+	bool territorialBattle = world.HasSharedBorder(
+		attacker.GetOwnerID(),
+		defender.GetOwnerID());
+
+	// Resolve military combat
+	CombatResult result = combat.ResolveBattle(
+		attacker.GetMilitaryUnits(),
+		defender.GetMilitaryUnits());
+
+	// Apply military casualties
+	attacker.RemoveMilitaryUnits(
+		result.attackerLosses);
+
+	defender.RemoveMilitaryUnits(
+		result.defenderLosses);
+
+	// Display participating civilizations
+	std::cout << "\n" << attacker.GetName()
+		<< " attacks " << defender.GetName()
+		<< "!\n";
+
+	// Display combat type
+	if (territorialBattle)
+	{
+		std::cout << "\nCombat Type: Territorial Battle\n";
+	}
+	else
+	{
+		std::cout << "\nCombat Type: Military Engagement\n";
+		std::cout << "No territory at stake.\n";
+	}
+
+	// Display combat results
+	combat.DisplayResults(result);
+
+	// Record combat events
+	attacker.AddTurnEvent(
+		"Attacked " + defender.GetName() +
+		" | Units lost: " +
+		std::to_string(result.attackerLosses));
+
+	defender.AddTurnEvent(
+		"Attacked by " + attacker.GetName() +
+		" | Units lost: " +
+		std::to_string(result.defenderLosses));
+
+	// Capture enemy territory
+	if (territorialBattle &&
+		result.outcome == CombatOutcome::AttackerVictory)
+	{
+		if (world.CaptureTerritory(
+			attacker.GetOwnerID(),
+			defender.GetOwnerID()))
+		{
+			// Synchronize civilization statistics
+			attacker.SynchronizeTerritory(world);
+			defender.SynchronizeTerritory(world);
+
+			std::cout << "\n"
+				<< attacker.GetName()
+				<< " captured enemy territory!\n";
+
+			attacker.AddTurnEvent(
+				"Captured enemy territory!");
+
+			defender.AddTurnEvent(
+				"Lost territory to " +
+				attacker.GetName() + ".");
+		}
+		else
+		{
+			std::cout
+				<< "\nNo eligible territory to capture.\n";
+		}
+	}
+
+	// Display remaining military units
+	std::cout << "\nRemaining Military Units:\n";
+
+	std::cout << attacker.GetName()
+		<< ": " << attacker.GetMilitaryUnits()
+		<< '\n';
+
+	std::cout << defender.GetName()
+		<< ": " << defender.GetMilitaryUnits()
+		<< '\n';
+
+	// Return to gameplay
+	std::cout << "\nPress ENTER to continue...";
+
+	std::string input;
+	std::getline(std::cin, input);
+}
+
+// Manage autonomous enemy combat
+void Game::ManageEnemyCombat()
+{
+	// Validate enemy attack requirements
+	if (!CanAttack(
+		enemyCivilization,
+		playerCivilization,
+		enemyAttacked))
+	{
+		return;
+	}
+
+	// Retrieve military statistics
+	int enemyUnits =
+		enemyCivilization.GetMilitaryUnits();
+
+	int playerUnits =
+		playerCivilization.GetMilitaryUnits();
+
+	// Attack undefended territory
+	if (playerUnits == 0)
+	{
+		ExecuteAttack(
+			enemyCivilization,
+			playerCivilization,
+			enemyAttacked);
+
+		return;
+	}
+
+	// Protect smaller military forces
+	if (enemyUnits < 5)
+		return;
+
+	// Determine attack probability
+	int attackChance = 15;
+
+	if (enemyUnits >= playerUnits)
+	{
+		attackChance = 50;
+	}
+
+	// Generate attack decision
+	static std::random_device rd;
+	static std::mt19937 generator(rd());
+
+	std::uniform_int_distribution<int> decision(1, 100);
+
+	if (decision(generator) <= attackChance)
+	{
+		ExecuteAttack(
+			enemyCivilization,
+			playerCivilization,
+			enemyAttacked);
+	}
 }
 
 // Validate player input
 int Game::GetMenuChoice(int minimum, int maximum)
 {
 	std::string input;
-	int choice;
-	char extra;
 
 	while (true)
 	{
@@ -222,17 +553,28 @@ int Game::GetMenuChoice(int minimum, int maximum)
 			return -1;
 		}
 
-		std::istringstream stream(input);
-
-		// Check input | validate range
-		if (stream >> choice &&
-			!(stream >> extra) &&
-			choice >= minimum &&
-			choice <= maximum)
+		try
 		{
+			size_t position;
+			int choice = std::stoi(input, &position);
+
+			// Validate input
+			if (position != input.length())
+			{
+				throw std::invalid_argument("Invalid input.");
+			}
+
+			// Validate range
+			if (choice < minimum || choice > maximum)
+			{
+				throw std::out_of_range("Invalid selection.");
+			}
+
 			return choice;
 		}
-
-		std::cout << "Invalid selection. Try again.\n";
+		catch (const std::exception&)
+		{
+			std::cout << "Invalid selection. Try again.\n";
+		}
 	}
 }

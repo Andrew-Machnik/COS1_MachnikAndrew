@@ -32,9 +32,24 @@ public:
 	int CountTerritory(int ownerID) const;
 	bool ExpandTerritory(int ownerID, bool prioritizeGrassland = false);
 
+	bool HasSharedBorder(
+		int firstOwnerID,
+		int secondOwnerID) const;
+
+	// Territorial conquest
+	bool CaptureTerritory(
+		int attackerID,
+		int defenderID);
+
 	// Building construction
 	bool StartHouseConstruction(int ownerID);
+	bool StartBarracksConstruction(int ownerID);
 	bool StartBuildingConstruction(int ownerID, Building building);
 	void UpdateConstruction();
 	int CountBuildings(int ownerID, Building building) const;
+
+	// Construction activity access
+	bool HasActiveConstruction(
+		int ownerID,
+		bool militaryConstruction) const;
 };
