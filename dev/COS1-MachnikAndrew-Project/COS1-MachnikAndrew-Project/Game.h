@@ -8,6 +8,9 @@ enum class GameState
 {
 	MainMenu,
 	Playing,
+	Victory,
+	Defeat,
+	Draw,
 	Exit
 };
 
@@ -33,6 +36,10 @@ private:
 	void ShowGameMenu();
 	void StartNewGame();
 	void AdvanceTurn();
+
+	// Game-ending conditions
+	bool CheckGameOutcome();
+	void ShowGameOutcome();
 
 	// Military combat
 	bool CanAttack(

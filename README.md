@@ -258,3 +258,17 @@ Next Steps: Add victory / defeat conditions, resource balance adjustments, & mil
 ### Week 4
 
 My final stand up...
+
+12/14:
+Overview: Implemented victory, defeat, and draw conditions to provide simulation with definitive ending. Expanded military combat to allow player to inflict civilian casualties against undefended enemy
+Improvements: Integraded additional game states, civilization survival checks, and final game outcome screen (displays world, civilization stats, and final turn events)
+Challenges: Darn compilation errors because I put new code in the wrong location... and missed a Boolean declaration in military attack function... short week jitters...
+Accomplishments:
+Implemented victory, defeat, and draw conditions
+	Created dedicated game outcome screen
+Integrated survival checks in turn progression
+*Added temp outcome tests*
+Next Steps: Implement food consumption based on civilian & military population, balance resource production & auto construction, and test the hell out of my game
+
+12/15:
+Overview:

@@ -1,5 +1,6 @@
 #include "Combat.h"
 #include "Game.h"
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <random>
@@ -60,6 +61,12 @@ void Game::Run()
 		case GameState::Playing:
 			ShowGameMenu();
 			break;
+
+		case GameState::Victory:
+		case GameState::Defeat:
+		case GameState::Draw:
+			ShowGameOutcome();
+				break;
 
 		case GameState::Exit:
 			break;
@@ -158,11 +165,30 @@ void Game::StartNewGame()
 
 	turn = 1;
 
-	// Reset combat turn status
-	playerAttacked = false;
-	enemyAttacked = false;
+	/*
+	// Game outcome testing
 
-	state = GameState::Playing;
+	// Victory test
+	enemyCivilization.ModifyPopulation(
+		-enemyCivilization.GetPopulation());
+
+	CheckGameOutcome();
+
+	// Defeat test
+	playerCivilization.ModifyPopulation(
+		-playerCivilization.GetPopulation());
+
+	CheckGameOutcome();
+
+	// Draw test
+	playerCivilization.ModifyPopulation(
+		-playerCivilization.GetPopulation());
+
+	enemyCivilization.ModifyPopulation(
+		-enemyCivilization.GetPopulation());
+
+	CheckGameOutcome();
+	*/
 
 	std::cout << "\nA new world has been created.\n";
 }
@@ -297,6 +323,8 @@ void Game::ShowGameMenu()
 				playerCivilization,
 				enemyCivilization,
 				playerAttacked);
+
+			CheckGameOutcome();
 		}
 		else
 		{
@@ -336,11 +364,120 @@ void Game::AdvanceTurn()
 	playerCivilization.Update(world);
 	enemyCivilization.Update(world);
 
+	// Check civilization survival
+	if (CheckGameOutcome())
+	{
+		return;
+	}
+
 	// Manage enemy military
 	enemyCivilization.ManageMilitary(world);
 
 	// Manage enemy combat
 	ManageEnemyCombat();
+
+	// Check post-combat survival
+	CheckGameOutcome();
+}
+
+// Check victory and defeat conditions
+bool Game::CheckGameOutcome()
+{
+	bool playerCollapsed =
+		playerCivilization.GetPopulation() <= 0;
+
+	bool enemyCollapsed =
+		enemyCivilization.GetPopulation() <= 0;
+
+	// Mutual civilization collapse
+	if (playerCollapsed && enemyCollapsed)
+	{
+		state = GameState::Draw;
+	}
+
+	// Player civilization defeated
+	else if (playerCollapsed)
+	{
+		state = GameState::Defeat;
+	}
+
+	// Enemy civilization defeated
+	else if (enemyCollapsed)
+	{
+		state = GameState::Victory;
+	}
+
+	// Both civilizations surviving
+	else
+	{
+		return false;
+	}
+
+	return true;
+}
+
+// Display final game outcome
+void Game::ShowGameOutcome()
+{
+	std::system("cls");
+
+	std::cout << "========================================\n";
+	std::cout << "          AGE of CIVILIZATION\n";
+	std::cout << "========================================\n";
+
+	// Display game result
+	switch (state)
+	{
+	case GameState::Victory:
+		std::cout << "\nVICTORY!\n";
+		std::cout << "The enemy civilization has collapsed.\n";
+		break;
+
+	case GameState::Defeat:
+		std::cout << "\nDEFEAT!\n";
+		std::cout << "Your civilization has collapsed.\n";
+		break;
+
+	case GameState::Draw:
+		std::cout << "\nDRAW!\n";
+		std::cout << "Both civilizations have collapsed.\n";
+		break;
+
+	default:
+		return;
+	}
+
+	// Display final turn
+	std::cout << "\nTurns Survived: "
+		<< turn << '\n';
+
+	// Display final world
+	std::cout << "\n--- FINAL WORLD ---\n";
+
+	world.Display();
+
+	// Display final civilization statistics
+	playerCivilization.DisplayComparison(
+		enemyCivilization, world);
+
+	// Display final events
+	playerCivilization.DisplayEvents();
+	enemyCivilization.DisplayEvents();
+
+	// Display game options
+	std::cout << "\n1. Return to Main Menu\n";
+	std::cout << "0. Exit Game\n";
+
+	int choice = GetMenuChoice(0, 1);
+
+	if (choice == 1)
+	{
+		state = GameState::MainMenu;
+	}
+	else
+	{
+		state = GameState::Exit;
+	}
 }
 
 // Validate military attack
@@ -390,6 +527,10 @@ void Game::ExecuteAttack(
 	bool territorialBattle = world.HasSharedBorder(
 		attacker.GetOwnerID(),
 		defender.GetOwnerID());
+
+	// Determine civilian vulnerability
+	bool undefendedCivilization =
+		defender.GetMilitaryUnits() == 0;
 
 	// Resolve military combat
 	CombatResult result = combat.ResolveBattle(
@@ -461,6 +602,37 @@ void Game::ExecuteAttack(
 			std::cout
 				<< "\nNo eligible territory to capture.\n";
 		}
+	}
+
+	// Apply civilian casualties
+	if (attacker.GetOwnerID() ==
+		playerCivilization.GetOwnerID() &&
+		territorialBattle &&
+		undefendedCivilization &&
+		result.outcome == CombatOutcome::AttackerVictory)
+	{
+		int civilianLosses = std::min(
+			attacker.GetMilitaryUnits(),
+			defender.GetPopulation());
+
+		// Reduce civilian population
+		defender.ModifyPopulation(-civilianLosses);
+
+		// Display civilian casualties
+		std::cout << "\nCivilian Casualties: "
+			<< civilianLosses << '\n';
+
+		std::cout << "Remaining Enemy Population: "
+			<< defender.GetPopulation() << '\n';
+
+		// Record civilian casualties
+		attacker.AddTurnEvent(
+			"Enemy civilian casualties: " +
+			std::to_string(civilianLosses));
+
+		defender.AddTurnEvent(
+			"Lost " + std::to_string(civilianLosses) +
+			" civilians during an attack.");
 	}
 
 	// Display remaining military units
