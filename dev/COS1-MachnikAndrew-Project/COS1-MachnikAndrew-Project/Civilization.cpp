@@ -134,13 +134,26 @@ void Civilization::Update(World& world)
 	}
 
 	// Resource consumption
-	resources.ConsumeResources(GetPopulation());
+	resources.ConsumeResources(
+		GetPopulation(),
+		GetMilitaryUnits());
 
 	// Population growth/decline
 	populationSystem.UpdatePopulation(
 		resources,
 		construction.GetHousingCapacity(),
 		turnEvents);
+
+	// Check survival after starvation
+	if (GetPopulation() <= 0)
+	{
+		turnEvents.push_back(
+			name + " has collapsed.");
+
+		resources.LimitResources(turnEvents);
+
+		return;
+	}
 
 	// Resource shortage events
 	if (resources.GetFood() == 0)

@@ -193,7 +193,7 @@ void ConstructionSystem::ManageConstruction(
     const int warehouseStoneCost = 20;
 
     // Determine desired resource buildings
-    int desiredFarms = population / 20;
+    int desiredFarms = (population + 19) / 20;
     int desiredLumberMills = population / 30;
     int desiredQuarries = population / 40;
 

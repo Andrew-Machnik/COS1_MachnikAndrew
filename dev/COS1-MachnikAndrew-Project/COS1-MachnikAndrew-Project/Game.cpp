@@ -163,7 +163,12 @@ void Game::StartNewGame()
 		return;
 	}
 
+	// Reset game progression
 	turn = 1;
+
+	// Reset combat turn status
+	playerAttacked = false;
+	enemyAttacked = false;
 
 	/*
 	// Game outcome testing
@@ -189,6 +194,9 @@ void Game::StartNewGame()
 
 	CheckGameOutcome();
 	*/
+
+	// Begin gameplay
+	state = GameState::Playing;
 
 	std::cout << "\nA new world has been created.\n";
 }
@@ -605,9 +613,7 @@ void Game::ExecuteAttack(
 	}
 
 	// Apply civilian casualties
-	if (attacker.GetOwnerID() ==
-		playerCivilization.GetOwnerID() &&
-		territorialBattle &&
+	if (territorialBattle &&
 		undefendedCivilization &&
 		result.outcome == CombatOutcome::AttackerVictory)
 	{
@@ -622,7 +628,8 @@ void Game::ExecuteAttack(
 		std::cout << "\nCivilian Casualties: "
 			<< civilianLosses << '\n';
 
-		std::cout << "Remaining Enemy Population: "
+		std::cout << "Remaining " << defender.GetName()
+			<< " Population: "
 			<< defender.GetPopulation() << '\n';
 
 		// Record civilian casualties

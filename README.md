@@ -271,4 +271,12 @@ Integrated survival checks in turn progression
 Next Steps: Implement food consumption based on civilian & military population, balance resource production & auto construction, and test the hell out of my game
 
 12/15:
-Overview:
+Overview: Expanded the civilizatoin survival system by implementing combined civilian & military food consumption, balancing food production, and improving starvation mechanics
+Improvements: Reduced natural food production, adjusted farm production bonus, enabled earlier farm consturciton, and implemented conssitent population decline during food shortages
+Challenges: Found a missing game state transition, and while testing found that enemy couldn't affect payer population
+Accomplishments:
+Implemented combined civilian & military food consumption
+Balanced natural food gathering & farm production
+Implemented starvation-based population decline
+Added earlier autonomous farm construction
+Next Steps: Improve autonomous construction priorities, address more imbalances, and finalize gameplay presentation

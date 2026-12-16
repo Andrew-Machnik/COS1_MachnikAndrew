@@ -26,18 +26,32 @@ void PopulationSystem::UpdatePopulation(
     int housingCapacity,
     std::vector<std::string>& turnEvents)
 {
+    // Population decline from starvation
     if (resources.GetFood() < 0)
     {
-        int decline = population / 10 + 1;
-        population -= decline;
+        // Calculate food shortage
+        int foodShortage = -resources.GetFood();
 
-        resources.ModifyFood(-resources.GetFood());
+        // Apply starvation casualties
+        if (population > 0)
+        {
+            ModifyPopulation(-1);
 
+            turnEvents.push_back(
+                "Starvation! Population decreased by 1.");
+        }
+
+        // Record food shortage
         turnEvents.push_back(
-            "Food shortage! Population decreased by "
-            + std::to_string(decline) + ".");
+            "Food shortage: " +
+            std::to_string(foodShortage) +
+            " food required.");
+
+        // Reset depleted food reserves
+        resources.ModifyFood(foodShortage);
     }
-    else if (resources.GetFood() >= population * 3 &&
+    else if (population > 0 &&
+        resources.GetFood() >= population * 3 &&
         population < housingCapacity)
     {
         int growth = population / 20 + 1;
