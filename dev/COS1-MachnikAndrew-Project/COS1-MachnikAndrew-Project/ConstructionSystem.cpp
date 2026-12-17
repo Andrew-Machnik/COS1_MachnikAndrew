@@ -15,6 +15,7 @@ void ConstructionSystem::Reset()
     houses = 0;
     housingCapacity = 20;
     constructionActive = false;
+    requestedBuilding = Building::None;
 
     // Initialize resource buildings
     farms = 0;
@@ -99,6 +100,10 @@ void ConstructionSystem::UpdateBuildingStatistics(
     lumberMills = completedLumberMills;
     quarries = completedQuarries;
     warehouses = completedWarehouses;
+
+    // Verify whether a civilian project is still active
+    constructionActive =
+        world.HasActiveConstruction(ownerID, false);
 }
 
 // Synchronize captured buildings
@@ -130,196 +135,183 @@ void ConstructionSystem::SynchronizeBuildings(
         world.HasActiveConstruction(ownerID, false);
 }
 
-// Manage autonomous construction
-void ConstructionSystem::ManageConstruction(
+// Store the player's next construction priority
+void ConstructionSystem::RequestConstruction(Building building)
+{
+    requestedBuilding = building;
+}
+
+// Start a civilian project using its standard construction costs
+bool ConstructionSystem::StartProject(
     World& world, ResourceSystem& resources,
-    int ownerID, int population,
+    int ownerID, Building building,
     std::vector<std::string>& turnEvents)
 {
-    // Auto house construction
-    const int houseWoodCost = 10;
-    const int houseStoneCost = 5;
+    int woodCost = 0;
+    int stoneCost = 0;
+    std::string buildingName;
 
-    if (population > 0 &&
-        population * 100 >= housingCapacity * 80 &&
-        !constructionActive)
+    switch (building)
     {
-        if (resources.GetWood() >= houseWoodCost &&
-            resources.GetStone() >= houseStoneCost)
+    case Building::House:
+        woodCost = 10;
+        stoneCost = 5;
+        buildingName = "House";
+        break;
+
+    case Building::Farm:
+        woodCost = 15;
+        stoneCost = 5;
+        buildingName = "Farm";
+        break;
+
+    case Building::LumberMill:
+        woodCost = 20;
+        stoneCost = 10;
+        buildingName = "Lumber mill";
+        break;
+
+    case Building::Quarry:
+        woodCost = 15;
+        stoneCost = 10;
+        buildingName = "Quarry";
+        break;
+
+    case Building::Warehouse:
+        woodCost = 25;
+        stoneCost = 20;
+        buildingName = "Warehouse";
+        break;
+
+    default:
+        return false;
+    }
+
+    // Wait for enough resources before attempting construction
+    if (resources.GetWood() < woodCost ||
+        resources.GetStone() < stoneCost)
+    {
+        turnEvents.push_back(
+            "Waiting for resources: " + buildingName + ".");
+        return false;
+    }
+
+    // Expand once if additional construction land is needed
+    if (!world.StartBuildingConstruction(ownerID, building))
+    {
+        if (world.ExpandTerritory(ownerID, true))
         {
-            if (world.StartHouseConstruction(ownerID))
-            {
-                resources.SpendWood(houseWoodCost);
-                resources.SpendStone(houseStoneCost);
-
-                constructionActive = true;
-
-                turnEvents.push_back(
-                    "House construction started!");
-            }
-            else
-            {
-                // Expand territory when housing requires more land
-                if (world.ExpandTerritory(ownerID, true))
-                {
-                    turnEvents.push_back(
-                        "Civilization expanded to find land for housing.");
-                }
-                else
-                {
-                    turnEvents.push_back(
-                        "No available land for housing.");
-                }
-            }
+            turnEvents.push_back(
+                "Expanded territory for " + buildingName + ".");
         }
         else
         {
             turnEvents.push_back(
-                "Insufficient resources to build housing.");
+                "No available land for " + buildingName + ".");
         }
+
+        return false;
     }
 
-    // Resource building construction costs
-    const int farmWoodCost = 15;
-    const int farmStoneCost = 5;
+    // Deduct costs only when construction successfully starts
+    resources.SpendWood(woodCost);
+    resources.SpendStone(stoneCost);
 
-    const int lumberMillWoodCost = 20;
-    const int lumberMillStoneCost = 10;
+    constructionActive = true;
+    turnEvents.push_back(
+        buildingName + " construction started.");
 
-    const int quarryWoodCost = 15;
-    const int quarryStoneCost = 10;
+    return true;
+}
 
-    const int warehouseWoodCost = 25;
-    const int warehouseStoneCost = 20;
+// Manage autonomous construction
+void ConstructionSystem::ManageConstruction(
+    World& world, ResourceSystem& resources,
+    int ownerID, int population, int militaryUnits,
+    std::vector<std::string>& turnEvents)
+{
+    // Only one civilian project can run at a time
+    if (population <= 0)
+        return;
 
-    // Determine desired resource buildings
-    int desiredFarms = (population + 19) / 20;
-    int desiredLumberMills = population / 30;
-    int desiredQuarries = population / 40;
-
-    // Auto warehouse construction
-    if (population > 0 &&
-        !constructionActive &&
-        (resources.GetFood() * 100 >=
-            resources.GetFoodCapacity() * 80 ||
-            resources.GetWood() * 100 >=
-            resources.GetWoodCapacity() * 80 ||
-            resources.GetStone() * 100 >=
-            resources.GetStoneCapacity() * 80))
+    if (constructionActive)
     {
-        if (resources.GetWood() >= warehouseWoodCost &&
-            resources.GetStone() >= warehouseStoneCost)
+        if (requestedBuilding != Building::None)
         {
-            if (world.StartBuildingConstruction(
-                ownerID, Building::Warehouse))
-            {
-                resources.SpendWood(warehouseWoodCost);
-                resources.SpendStone(warehouseStoneCost);
-
-                constructionActive = true;
-
-                turnEvents.push_back(
-                    "Warehouse construction started!");
-            }
-            else
-            {
-                if (world.ExpandTerritory(ownerID, true))
-                {
-                    turnEvents.push_back(
-                        "Civilization expanded for resource buildings.");
-                }
-            }
+            turnEvents.push_back(
+                "Player request waiting for current project.");
         }
+
+        return;
     }
 
-    // Auto farm construction
-    if (population > 0 &&
-        farms < desiredFarms &&
-        !constructionActive)
+    // Player intervention takes priority over automatic construction
+    if (requestedBuilding != Building::None)
     {
-        if (resources.GetWood() >= farmWoodCost &&
-            resources.GetStone() >= farmStoneCost)
+        if (StartProject(world, resources, ownerID,
+            requestedBuilding, turnEvents))
         {
-            if (world.StartBuildingConstruction(
-                ownerID, Building::Farm))
-            {
-                resources.SpendWood(farmWoodCost);
-                resources.SpendStone(farmStoneCost);
+            requestedBuilding = Building::None;
 
-                constructionActive = true;
-
-                turnEvents.push_back(
-                    "Farm construction started!");
-            }
-            else
-            {
-                if (world.ExpandTerritory(ownerID, true))
-                {
-                    turnEvents.push_back(
-                        "Civilization expanded for resource buildings.");
-                }
-            }
+            turnEvents.push_back(
+                "Player construction request started.");
         }
+
+        return;
     }
 
-    // Auto lumber mill construction
-    if (population > 0 &&
-        lumberMills < desiredLumberMills &&
-        !constructionActive)
+    // Calculate desired resource buildings
+    int totalPopulation = population + militaryUnits;
+
+    int desiredFarms = (totalPopulation + 19) / 20;
+    int desiredLumberMills = (population + 29) / 30;
+    int desiredQuarries = (population + 39) / 40;
+
+    // Build extra food production if reserves are low
+    bool lowFood = resources.GetFood() < totalPopulation * 2;
+
+    bool needsHousing =
+        population * 100 >= housingCapacity * 80;
+
+    // Storage is the last priority and limited by population
+    int desiredWarehouses = 1 + population / 40;
+
+    bool needsStorage =
+        resources.GetFood() * 100 >=
+        resources.GetFoodCapacity() * 90 ||
+
+        resources.GetWood() * 100 >=
+        resources.GetWoodCapacity() * 90 ||
+
+        resources.GetStone() * 100 >=
+        resources.GetStoneCapacity() * 90;
+
+    Building nextBuilding = Building::None;
+
+    // Select the single highest-priority building
+    if (lowFood && farms < desiredFarms + 1)
+        nextBuilding = Building::Farm;
+
+    else if (needsHousing)
+        nextBuilding = Building::House;
+
+    else if (farms < desiredFarms)
+        nextBuilding = Building::Farm;
+
+    else if (lumberMills < desiredLumberMills)
+        nextBuilding = Building::LumberMill;
+
+    else if (quarries < desiredQuarries)
+        nextBuilding = Building::Quarry;
+
+    else if (needsStorage && warehouses < desiredWarehouses)
+        nextBuilding = Building::Warehouse;
+
+    // Start or prepare land for the selected project
+    if (nextBuilding != Building::None)
     {
-        if (resources.GetWood() >= lumberMillWoodCost &&
-            resources.GetStone() >= lumberMillStoneCost)
-        {
-            if (world.StartBuildingConstruction(
-                ownerID, Building::LumberMill))
-            {
-                resources.SpendWood(lumberMillWoodCost);
-                resources.SpendStone(lumberMillStoneCost);
-
-                constructionActive = true;
-
-                turnEvents.push_back(
-                    "Lumber mill construction started!");
-            }
-            else
-            {
-                if (world.ExpandTerritory(ownerID, true))
-                {
-                    turnEvents.push_back(
-                        "Civilization expanded for resource buildings.");
-                }
-            }
-        }
-    }
-
-    // Auto quarry construction
-    if (population > 0 &&
-        quarries < desiredQuarries &&
-        !constructionActive)
-    {
-        if (resources.GetWood() >= quarryWoodCost &&
-            resources.GetStone() >= quarryStoneCost)
-        {
-            if (world.StartBuildingConstruction(
-                ownerID, Building::Quarry))
-            {
-                resources.SpendWood(quarryWoodCost);
-                resources.SpendStone(quarryStoneCost);
-
-                constructionActive = true;
-
-                turnEvents.push_back(
-                    "Quarry construction started!");
-            }
-            else
-            {
-                if (world.ExpandTerritory(ownerID, true))
-                {
-                    turnEvents.push_back(
-                        "Civilization expanded for resource buildings.");
-                }
-            }
-        }
+        StartProject(world, resources, ownerID,
+            nextBuilding, turnEvents);
     }
 }
 

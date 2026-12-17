@@ -57,6 +57,9 @@ public:
 
 	void DisplayCompactEvents() const;
 
+	// Player intervention
+	void RequestConstruction(Building building);
+
 	// Military construction
 	bool CanBuildBarracks() const;
 	bool BuildBarracks(World& world);

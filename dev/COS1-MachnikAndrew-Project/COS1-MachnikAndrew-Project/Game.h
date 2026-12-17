@@ -36,6 +36,7 @@ private:
 	void ShowGameMenu();
 	void StartNewGame();
 	void AdvanceTurn();
+	void ShowInterventionMenu();
 
 	// Game-ending conditions
 	bool CheckGameOutcome();

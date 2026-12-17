@@ -82,7 +82,7 @@ void Game::ShowMainMenu()
 	std::system("cls");
 
 	std::cout << "\n============================\n";
-	std::cout << "   CIVILIZATION SIMULATOR\n";
+	std::cout << "   AGE OF CIVILIZATION\n";
 	std::cout << "============================\n";
 
 	std::cout << "1. New Game\n";
@@ -222,6 +222,8 @@ void Game::ShowGameMenu()
 		<< "\033[38;2;220;70;70mEnemy"
 		<< "\033[0m | "
 		<< "S: Settlement | C: Construction | B: Barracks\n";
+	std::cout << "H: House | F: Farm | L: Lumber Mill"
+		<< " | Q: Quarry | W: Warehouse\n";
 
 	// Civilization comparison
 	playerCivilization.DisplayComparison(
@@ -239,17 +241,17 @@ void Game::ShowGameMenu()
 		<< " | 3. Main Menu\n";
 
 	// Military construction option
-	std::cout << "4. Build Military Barracks";
+	std::cout << "4. Build Barracks";
 
 	if (!playerCivilization.CanBuildBarracks())
 	{
 		std::cout << " (Unavailable)";
 	}
 
-	std::cout << '\n';
+	std::cout << " | ";
 
 	// Military combat option
-	std::cout << "5. Attack Enemy Civilization";
+	std::cout << "5. Attack Enemy";
 
 	if (!CanAttack(
 		playerCivilization,
@@ -259,9 +261,9 @@ void Game::ShowGameMenu()
 		std::cout << " (Unavailable)";
 	}
 
-	std::cout << '\n';
+	std::cout << " | 6. Player Intervention\n";
 
-	int choice = GetMenuChoice(1, 5);
+	int choice = GetMenuChoice(1, 6);
 
 	switch (choice)
 	{
@@ -341,7 +343,6 @@ void Game::ShowGameMenu()
 			std::cout << "Requirements:\n"
 				<< "- At least 1 Completed Barracks\n"
 				<< "- At least 1 Military Unit\n"
-				<< "- Enemy Military or Shared Territorial Border\n"
 				<< "- Both Civilizations Surviving\n"
 				<< "- No Previous Attack This Turn\n";
 
@@ -353,7 +354,75 @@ void Game::ShowGameMenu()
 
 		break;
 	}
+	case 6:
+	{
+		ShowInterventionMenu();
+		break;
 	}
+	}
+}
+
+// Select the next civilian construction project
+void Game::ShowInterventionMenu()
+{
+	std::cout << "\n--- PLAYER INTERVENTION ---\n";
+
+	std::cout << "Choose the next civilian construction project.\n";
+	std::cout << "Existing construction must finish first.\n";
+
+	std::cout << "1. House (10 Wood, 5 Stone)\n";
+	std::cout << "2. Farm (15 Wood, 5 Stone)\n";
+	std::cout << "3. Lumber Mill (20 Wood, 10 Stone)\n";
+	std::cout << "4. Quarry (15 Wood, 10 Stone)\n";
+	std::cout << "5. Warehouse (25 Wood, 20 Stone)\n";
+	std::cout << "6. Cancel request / restore automatic priorities\n";
+	std::cout << "0. Return without changes\n";
+
+	int choice = GetMenuChoice(0, 6);
+
+	if (choice <= 0)
+		return;
+
+	Building requestedBuilding = Building::None;
+
+	switch (choice)
+	{
+	case 1:
+		requestedBuilding = Building::House;
+		break;
+
+	case 2:
+		requestedBuilding = Building::Farm;
+		break;
+
+	case 3:
+		requestedBuilding = Building::LumberMill;
+		break;
+
+	case 4:
+		requestedBuilding = Building::Quarry;
+		break;
+
+	case 5:
+		requestedBuilding = Building::Warehouse;
+		break;
+
+	case 6:
+		break;
+	}
+
+	// Replace or cancel the previous request
+	playerCivilization.RequestConstruction(requestedBuilding);
+
+	if (choice == 6)
+		std::cout << "\nAutomatic construction priorities restored.\n";
+	else
+		std::cout << "\nConstruction request saved.\n";
+
+	std::cout << "Press ENTER to continue...";
+
+	std::string input;
+	std::getline(std::cin, input);
 }
 
 // Advance time | update civilization
@@ -504,14 +573,6 @@ bool Game::CanAttack(
 		return false;
 	}
 
-	// Prevent unnecessary distant attacks
-	if (defender.GetMilitaryUnits() <= 0)
-	{
-		return world.HasSharedBorder(
-			attacker.GetOwnerID(),
-			defender.GetOwnerID());
-	}
-
 	return true;
 }
 
@@ -564,7 +625,16 @@ void Game::ExecuteAttack(
 	}
 	else
 	{
-		std::cout << "\nCombat Type: Military Engagement\n";
+		// Identify attacks against undefended civilizations
+		if (undefendedCivilization)
+		{
+			std::cout << "\nCombat Type: Attack on Undefended Civilization\n";
+		}
+		else
+		{
+			std::cout << "\nCombat Type: Military Engagement\n";
+		}
+
 		std::cout << "No territory at stake.\n";
 	}
 
@@ -612,9 +682,8 @@ void Game::ExecuteAttack(
 		}
 	}
 
-	// Apply civilian casualties
-	if (territorialBattle &&
-		undefendedCivilization &&
+	// Apply civilian casualties to an undefended civilization
+	if (undefendedCivilization &&
 		result.outcome == CombatOutcome::AttackerVictory)
 	{
 		int civilianLosses = std::min(
@@ -679,8 +748,11 @@ void Game::ManageEnemyCombat()
 	int playerUnits =
 		playerCivilization.GetMilitaryUnits();
 
-	// Attack undefended territory
-	if (playerUnits == 0)
+	// Attack undefended territory along a shared border
+	if (playerUnits == 0 &&
+		world.HasSharedBorder(
+			enemyCivilization.GetOwnerID(),
+			playerCivilization.GetOwnerID()))
 	{
 		ExecuteAttack(
 			enemyCivilization,
@@ -697,7 +769,7 @@ void Game::ManageEnemyCombat()
 	// Determine attack probability
 	int attackChance = 15;
 
-	if (enemyUnits >= playerUnits)
+	if (playerUnits > 0 && enemyUnits >= playerUnits)
 	{
 		attackChance = 50;
 	}

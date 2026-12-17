@@ -4,6 +4,7 @@
 
 class World;
 class ResourceSystem;
+enum class Building;
 
 // Construction System Class
 class ConstructionSystem
@@ -19,6 +20,13 @@ private:
     int lumberMills;
     int quarries;
     int warehouses;
+
+    // Pending player construction request
+    Building requestedBuilding;
+
+    bool StartProject(World& world, ResourceSystem& resources,
+        int ownerID, Building building,
+        std::vector<std::string>& turnEvents);
 
 public:
     ConstructionSystem();
@@ -37,8 +45,10 @@ public:
 
     void ManageConstruction(
         World& world, ResourceSystem& resources,
-        int ownerID, int population,
+        int ownerID, int population, int militaryUnits,
         std::vector<std::string>& turnEvents);
+
+    void RequestConstruction(Building building);
 
     // Housing access
     int GetHouses() const;

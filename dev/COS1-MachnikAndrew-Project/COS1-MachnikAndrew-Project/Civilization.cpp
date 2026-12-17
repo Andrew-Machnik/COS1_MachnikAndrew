@@ -186,10 +186,16 @@ void Civilization::Update(World& world)
 	// Manage autonomous construction
 	construction.ManageConstruction(
 		world, resources, ownerID,
-		GetPopulation(), turnEvents);
+		GetPopulation(), GetMilitaryUnits(), turnEvents);
 
 	// Limit stored resources
 	resources.LimitResources(turnEvents);
+}
+
+// Forward the player construction request
+void Civilization::RequestConstruction(Building building)
+{
+	construction.RequestConstruction(building);
 }
 
 // Display civilization stats

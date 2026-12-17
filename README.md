@@ -280,3 +280,16 @@ Balanced natural food gathering & farm production
 Implemented starvation-based population decline
 Added earlier autonomous farm construction
 Next Steps: Improve autonomous construction priorities, address more imbalances, and finalize gameplay presentation
+
+12/16:
+Overview: Improved autonomous civilization development. Introduced player intervention. Refined military combat
+Challenges: Adding player control over civilian construction priorities
+Accomplishments:
+Improved autonomous construction priorities
+	Implemented population-based building requirements
+	Restricted unnecessary warehouse construction
+Refactored construction initiation into reusable function
+Added ability to replace or cancel construction requests
+Expanded map legend to identify civilian buildings
+Updated gameplay menu
+Next Steps: Final gameplay & balancing tests and submission
