@@ -258,3 +258,38 @@ Next Steps: Add victory / defeat conditions, resource balance adjustments, & mil
 ### Week 4
 
 My final stand up...
+
+12/14:
+Overview: Implemented victory, defeat, and draw conditions to provide simulation with definitive ending. Expanded military combat to allow player to inflict civilian casualties against undefended enemy
+Improvements: Integraded additional game states, civilization survival checks, and final game outcome screen (displays world, civilization stats, and final turn events)
+Challenges: Darn compilation errors because I put new code in the wrong location... and missed a Boolean declaration in military attack function... short week jitters...
+Accomplishments:
+Implemented victory, defeat, and draw conditions
+	Created dedicated game outcome screen
+Integrated survival checks in turn progression
+*Added temp outcome tests*
+Next Steps: Implement food consumption based on civilian & military population, balance resource production & auto construction, and test the hell out of my game
+
+12/15:
+Overview: Expanded the civilizatoin survival system by implementing combined civilian & military food consumption, balancing food production, and improving starvation mechanics
+Improvements: Reduced natural food production, adjusted farm production bonus, enabled earlier farm consturciton, and implemented conssitent population decline during food shortages
+Challenges: Found a missing game state transition, and while testing found that enemy couldn't affect payer population
+Accomplishments:
+Implemented combined civilian & military food consumption
+Balanced natural food gathering & farm production
+Implemented starvation-based population decline
+Added earlier autonomous farm construction
+Next Steps: Improve autonomous construction priorities, address more imbalances, and finalize gameplay presentation
+
+12/16:
+Overview: Improved autonomous civilization development. Introduced player intervention. Refined military combat
+Challenges: Adding player control over civilian construction priorities
+Accomplishments:
+Improved autonomous construction priorities
+	Implemented population-based building requirements
+	Restricted unnecessary warehouse construction
+Refactored construction initiation into reusable function
+Added ability to replace or cancel construction requests
+Expanded map legend to identify civilian buildings
+Updated gameplay menu
+Next Steps: Final gameplay & balancing tests and submission

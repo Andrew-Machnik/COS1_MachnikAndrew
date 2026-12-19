@@ -134,13 +134,26 @@ void Civilization::Update(World& world)
 	}
 
 	// Resource consumption
-	resources.ConsumeResources(GetPopulation());
+	resources.ConsumeResources(
+		GetPopulation(),
+		GetMilitaryUnits());
 
 	// Population growth/decline
 	populationSystem.UpdatePopulation(
 		resources,
 		construction.GetHousingCapacity(),
 		turnEvents);
+
+	// Check survival after starvation
+	if (GetPopulation() <= 0)
+	{
+		turnEvents.push_back(
+			name + " has collapsed.");
+
+		resources.LimitResources(turnEvents);
+
+		return;
+	}
 
 	// Resource shortage events
 	if (resources.GetFood() == 0)
@@ -173,10 +186,16 @@ void Civilization::Update(World& world)
 	// Manage autonomous construction
 	construction.ManageConstruction(
 		world, resources, ownerID,
-		GetPopulation(), turnEvents);
+		GetPopulation(), GetMilitaryUnits(), turnEvents);
 
 	// Limit stored resources
 	resources.LimitResources(turnEvents);
+}
+
+// Forward the player construction request
+void Civilization::RequestConstruction(Building building)
+{
+	construction.RequestConstruction(building);
 }
 
 // Display civilization stats

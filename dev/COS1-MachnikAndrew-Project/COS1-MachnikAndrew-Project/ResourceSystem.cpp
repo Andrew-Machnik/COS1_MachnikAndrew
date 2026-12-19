@@ -1,5 +1,6 @@
 #include "ResourceSystem.h"
 #include "World.h"
+#include <cmath>
 #include <random>
 
 // Initialize resource system
@@ -76,14 +77,14 @@ void ResourceSystem::GatherResources(
     std::uniform_int_distribution<int> harvest(50, 150);
 
     // Population-based gathering limits
-    int foodLimit = population * 2;
+    int foodLimit = (population + 1) / 2;
     int woodLimit = population / 2;
     int stoneLimit = population / 3;
 
     // Density-based resource production
     int foodProduction = static_cast<int>(
-        population * (grasslandDensity * 2.0 +
-            waterDensity * 3.0));
+        population * (grasslandDensity * 0.4 +
+            waterDensity * 0.6));
 
     int woodProduction = static_cast<int>(
         population * forestDensity * 4.0);
@@ -137,7 +138,7 @@ void ResourceSystem::GatherResources(
         stoneProduction = stoneTerrainLimit;
 
     // Resource building production bonuses
-    foodProduction += farms * 10;
+    foodProduction += farms * 3;
     woodProduction += lumberMills * 8;
     stoneProduction += quarries * 6;
 
@@ -148,12 +149,27 @@ void ResourceSystem::GatherResources(
 }
 
 // Resource consumption
-void ResourceSystem::ConsumeResources(int population)
+void ResourceSystem::ConsumeResources(
+    int population, int militaryUnits)
 {
-    food -= population;
-    wood -= population / 5;
-    //stone -= population / 5;
+    // Calculate combined population
+    int totalPopulation = population + militaryUnits;
 
+    // Calculate food consumption
+    int foodConsumption = static_cast<int>(
+        std::round(totalPopulation * 0.25));
+
+    // Minimum food consumption
+    if (totalPopulation > 0 && foodConsumption == 0)
+    {
+        foodConsumption = 1;
+    }
+
+    // Consume resources
+    food -= foodConsumption;
+    wood -= population / 5;
+
+    // Prevent negative wood and stone
     if (wood < 0)
         wood = 0;
 

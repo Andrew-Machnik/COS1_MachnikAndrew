@@ -34,7 +34,8 @@ public:
         int population, int farms,
         int lumberMills, int quarries);
 
-    void ConsumeResources(int population);
+    void ConsumeResources(
+        int population, int militaryUnits);
 
     void UpdateCapacity(int warehouses);
 
