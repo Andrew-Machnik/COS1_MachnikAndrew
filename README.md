@@ -293,3 +293,13 @@ Added ability to replace or cancel construction requests
 Expanded map legend to identify civilian buildings
 Updated gameplay menu
 Next Steps: Final gameplay & balancing tests and submission
+
+12/17:
+Overview: Completed the final gameplay demonstration, Milestone 4 documentation, and gameplay screenshots
+Challenges: Balancing the different simulation systems
+Accomplishments:
+Completed the final playable simulation
+Completed Milestone 4 documentation
+Recorded the final code and gameplay demonstration
+Captured final gameplay screenshots
+Next Steps: Continue improving Age of Civilization
